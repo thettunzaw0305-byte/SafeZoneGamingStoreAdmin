@@ -52,7 +52,7 @@
     .stat-num { font-size: 20px; font-weight: 900; color: var(--gold); margin-top: 4px; }
     .stat-lbl { font-size: 11.5px; color: var(--muted); }
 
-    .inp {
+    .inp, .txtarea {
       width: 100%;
       background: #120a20;
       border: 1px solid rgba(255,255,255,0.16);
@@ -62,6 +62,12 @@
       font-size: 13.5px;
       margin-bottom: 8px;
       outline: none;
+    }
+
+    .txtarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.5;
     }
 
     .btn {
@@ -90,6 +96,16 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .preview-box {
+      background: #120a20;
+      border: 1px dashed rgba(192, 132, 252, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
     }
 
     .tag {
@@ -129,7 +145,7 @@
     <!-- ADMIN PIN GATE -->
     <div id="pinGate" class="card">
       <div class="title">🔐 SafeZone Admin Login</div>
-      <div class="sub" style="margin-bottom:10px;">Admin PIN ရိုက်ထည့်ပြီး လူဦးရေ၊ Order နှင့် Ban List ကို စီမံပါ။</div>
+      <div class="sub" style="margin-bottom:10px;">Admin PIN ရိုက်ထည့်ပြီး လူဦးရေ၊ ကြေညာချက်၊ Order နှင့် Ban List ကို စီမံပါ။</div>
       <input type="password" id="adminPinInput" inputmode="numeric" class="inp" placeholder="Admin PIN (2027)" />
       <button type="button" class="btn btn-primary" onclick="unlockAdmin()">Unlock Admin Panel</button>
     </div>
@@ -160,6 +176,29 @@
         </div>
       </div>
 
+      <!-- ANNOUNCEMENT / TICKER & NOTICE SECTION -->
+      <div class="card">
+        <div class="title" style="font-size:15px;">📢 Ticker & Inbox Notice Control</div>
+        <div class="sub" style="margin-bottom:10px;">Customer App ၏ အပေါ်ပိုင်း Ticker စာတန်းနှင့် Inbox ကြေညာချက်ကို တိုက်ရိုက် ပြောင်းလဲနိုင်ပါသည်။</div>
+
+        <div class="sub" style="margin-bottom:4px; color:#e9d5ff; font-weight:700;">Ticker Banner Text (ပင်မစာမျက်နှာ ပြေးစာတန်း)</div>
+        <input type="text" id="tickerInput" class="inp" placeholder="ဥပမာ - MLBB Weekly Pass & Diamonds Instant Top-Up Available!" />
+
+        <div class="sub" style="margin-bottom:4px; color:#e9d5ff; font-weight:700;">Inbox Notice Title</div>
+        <input type="text" id="noticeTitleInput" class="inp" placeholder="ဥပမာ - ⚡ Service & Network Notice" />
+
+        <div class="sub" style="margin-bottom:4px; color:#e9d5ff; font-weight:700;">Inbox Notice Message</div>
+        <textarea id="noticeBodyInput" class="txtarea" placeholder="ကြေညာချက် အသေးစိတ် ရိုက်ထည့်ပါ..."></textarea>
+
+        <div class="preview-box" id="announcementPreview">
+          <div style="color:var(--teal); font-weight:800; margin-bottom:4px;">Live Preview</div>
+          <div id="prevTicker" style="color:#fff;">-</div>
+          <div id="prevNotice" style="color:var(--muted); margin-top:4px;">-</div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="saveAnnouncement()">💾 Publish Announcement</button>
+      </div>
+
       <!-- BAN USER SECTION -->
       <div class="card">
         <div class="title" style="font-size:15px;">🚫 Ban / Unban Fake Slip User</div>
@@ -188,9 +227,17 @@
     const ADMIN_PIN = "2027";
     const FIREBASE_DB_URL = "https://safezone-store-default-rtdb.asia-southeast1.firebasedatabase.app";
 
+    const DEFAULT_ANNOUNCEMENT = {
+      ticker: "SafeZone Gaming Store မှ ကြိုဆိုပါသည်။ MLBB Diamonds & PUBG UC များကို MMK ဖြင့် ယုံကြည်စိတ်ချစွာ ဝယ်ယူနိုင်ပါသည်။",
+      noticeTitle: "⚡ Service & Network Notice",
+      noticeBody: "ပုံမှန်အားဖြင့် 5–15 မိနစ်အတွင်း ထည့်သွင်းပေးပါသည်။ လိုင်းအခက်အခဲ သို့မဟုတ် Server ကြန့်ကြာချိန်များရှိပါက ဤနေရာတွင် ကြေညာချက်များ ထည့်သွင်းဖော်ပြပေးပါမည်။",
+      updatedAt: 0
+    };
+
     let usersMap = {};
     let ordersMap = {};
     let bannedMap = {};
+    let announcementData = { ...DEFAULT_ANNOUNCEMENT };
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -243,16 +290,61 @@
       refreshAllData();
     }
 
+    function updateAnnouncementPreview() {
+      const t = document.getElementById("tickerInput").value.trim() || DEFAULT_ANNOUNCEMENT.ticker;
+      const nTitle = document.getElementById("noticeTitleInput").value.trim() || DEFAULT_ANNOUNCEMENT.noticeTitle;
+      const nBody = document.getElementById("noticeBodyInput").value.trim() || DEFAULT_ANNOUNCEMENT.noticeBody;
+      document.getElementById("prevTicker").textContent = `Ticker: ${t}`;
+      document.getElementById("prevNotice").textContent = `Notice: ${nTitle} — ${nBody}`;
+    }
+
+    async function saveAnnouncement() {
+      const ticker = document.getElementById("tickerInput").value.trim();
+      const noticeTitle = document.getElementById("noticeTitleInput").value.trim();
+      const noticeBody = document.getElementById("noticeBodyInput").value.trim();
+
+      if (!ticker || !noticeTitle || !noticeBody) {
+        toast("Ticker နှင့် Notice အချက်အလက်အားလုံး ဖြည့်ပါ");
+        return;
+      }
+
+      const payload = {
+        ticker,
+        noticeTitle,
+        noticeBody,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await fbPut("/announcements", payload);
+        announcementData = payload;
+        updateAnnouncementPreview();
+        toast("ကြေညာချက် Publish လုပ်ပြီးပါပြီ!");
+      } catch (e) {
+        toast("ကြေညာချက် သိမ်းဆည်းရာတွင် Error ဖြစ်ပါသည်");
+      }
+    }
+
     async function refreshAllData() {
       try {
-        const [u, o, b] = await Promise.all([
+        const [u, o, b, ann] = await Promise.all([
           fbGet("/users"),
           fbGet("/orders"),
-          fbGet("/bannedUsers")
+          fbGet("/bannedUsers"),
+          fbGet("/announcements")
         ]);
         usersMap = (u && typeof u === "object") ? u : {};
         ordersMap = (o && typeof o === "object") ? o : {};
         bannedMap = (b && typeof b === "object") ? b : {};
+        announcementData = (ann && typeof ann === "object")
+          ? { ...DEFAULT_ANNOUNCEMENT, ...ann }
+          : { ...DEFAULT_ANNOUNCEMENT };
+
+        document.getElementById("tickerInput").value = announcementData.ticker;
+        document.getElementById("noticeTitleInput").value = announcementData.noticeTitle;
+        document.getElementById("noticeBodyInput").value = announcementData.noticeBody;
+        updateAnnouncementPreview();
+
         document.getElementById("dbConnLabel").textContent = "Firebase Synced ✓";
         renderAdminAll();
       } catch (e) {
@@ -270,7 +362,6 @@
       document.getElementById("statPending").textContent = ordersArr.filter(x => x.status === "Pending").length;
       document.getElementById("statBanned").textContent = bannedArr.length;
 
-      // Banned list
       document.getElementById("bannedListBox").innerHTML = bannedArr.length
         ? bannedArr.map(([k, info]) => `
             <div class="row-item">
@@ -283,7 +374,6 @@
           `).join("")
         : `<div class="sub">Ban ထားသော ဖုန်းနံပါတ် မရှိသေးပါ။</div>`;
 
-      // Orders list
       document.getElementById("ordersListBox").innerHTML = ordersArr.length
         ? ordersArr.map(ord => {
             const cls = ord.status === "Confirmed" ? "t-done" : (ord.status === "Rejected" ? "t-rej" : "t-pending");
@@ -305,7 +395,6 @@
           }).join("")
         : `<div class="sub">Order မှတ်တမ်း မရှိသေးပါ။</div>`;
 
-      // Users list
       document.getElementById("usersListBox").innerHTML = usersArr.length
         ? usersArr.map(usr => {
             const isBan = !!bannedMap[phoneKey(usr.phone)];
@@ -358,6 +447,12 @@
       toast(`Order #${orderId} -> ${status}`);
       refreshAllData();
     }
+
+    ["tickerInput", "noticeTitleInput", "noticeBodyInput"].forEach(id => {
+      document.addEventListener("input", e => {
+        if (e.target && e.target.id === id) updateAnnouncementPreview();
+      });
+    });
   </script>
 </body>
 </html>
