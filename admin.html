@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeZone Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0f0919;
+      --card: #1d1230;
+      --card-2: #271840;
+      --line: rgba(192, 132, 252, 0.24);
+      --purple: #9333ea;
+      --gold: #facc15;
+      --green: #22c55e;
+      --red: #f43f5e;
+      --teal: #2dd4bf;
+      --text: #f8fafc;
+      --muted: #b7a9cc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+    .wrap { max-width: 680px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+    .sub { font-size: 12px; color: var(--muted); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 20px; font-weight: 900; color: var(--gold); margin-top: 4px; }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); }
+
+    .inp {
+      width: 100%;
+      background: #120a20;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .btn-primary { background: var(--purple); width: 100%; padding: 11px; }
+    .btn-green { background: #15803d; }
+    .btn-red { background: #be123c; }
+    .btn-gray { background: #334155; }
+
+    .row-item {
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 13px;
+      padding: 11px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .t-pending { background: rgba(250,204,21,0.16); color: var(--gold); }
+    .t-done { background: rgba(34,197,94,0.18); color: #86efac; }
+    .t-rej { background: rgba(244,63,94,0.18); color: #fda4af; }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #7e22ce;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 99;
+    }
+
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Saved</div>
+
+  <div class="wrap">
+    <!-- ADMIN PIN GATE -->
+    <div id="pinGate" class="card">
+      <div class="title">🔐 SafeZone Admin Login</div>
+      <div class="sub" style="margin-bottom:10px;">Admin PIN ရိုက်ထည့်ပြီး လူဦးရေ၊ Order နှင့် Ban List ကို စီမံပါ။</div>
+      <input type="password" id="adminPinInput" inputmode="numeric" class="inp" placeholder="Admin PIN (2027)" />
+      <button type="button" class="btn btn-primary" onclick="unlockAdmin()">Unlock Admin Panel</button>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminPanel" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <div class="title">SafeZone Admin Control</div>
+          <div class="sub" id="dbConnLabel">Firebase Synced ✓</div>
+        </div>
+        <button type="button" class="btn btn-gray" onclick="refreshAllData()">🔄 Refresh</button>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-lbl">Total Users</div>
+          <div class="stat-num" id="statUsers">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Pending Orders</div>
+          <div class="stat-num" id="statPending">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Banned Phones</div>
+          <div class="stat-num" id="statBanned">0</div>
+        </div>
+      </div>
+
+      <!-- BAN USER SECTION -->
+      <div class="card">
+        <div class="title" style="font-size:15px;">🚫 Ban / Unban Fake Slip User</div>
+        <div class="sub" style="margin-bottom:8px;">Slip အတုပို့သူ၏ ဖုန်းနံပါတ်ကို ထည့်ပြီး Ban လိုက်ပါ (ဥပမာ - 09779877940)။</div>
+        <input type="tel" id="banPhoneInput" class="inp" placeholder="ဖုန်းနံပါတ် ရိုက်ထည့်ပါ" />
+        <input type="text" id="banReasonInput" class="inp" placeholder="အကြောင်းရင်း (ဥပမာ - Fake slip / blame)" />
+        <button type="button" class="btn btn-red" style="width:100%;" onclick="banUserPhone()">🚫 Ban User</button>
+        <div id="bannedListBox" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- ORDERS SECTION -->
+      <div class="card">
+        <div class="title" style="font-size:15px;">🧾 Customer Orders</div>
+        <div id="ordersListBox"></div>
+      </div>
+
+      <!-- USERS LIST SECTION -->
+      <div class="card">
+        <div class="title" style="font-size:15px;">👥 Registered Users</div>
+        <div id="usersListBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = "2027";
+    const FIREBASE_DB_URL = "https://safezone-store-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    let usersMap = {};
+    let ordersMap = {};
+    let bannedMap = {};
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function phoneKey(phone) {
+      return (phone || "").replace(/[^\d]/g, "");
+    }
+
+    function normalizePhone(raw) {
+      const digits = (raw || "").replace(/[^\d+]/g, "");
+      if (/^09\d{7,9}$/.test(digits)) return "+959" + digits.slice(2);
+      if (/^959\d{7,9}$/.test(digits)) return "+" + digits;
+      if (/^\+959\d{7,9}$/.test(digits)) return digits;
+      return "";
+    }
+
+    async function fbGet(path) {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`);
+      if (!res.ok) throw new Error("GET error");
+      return res.json();
+    }
+
+    async function fbPut(path, data) {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("PUT error");
+      return res.json();
+    }
+
+    async function fbDelete(path) {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, { method: "DELETE" });
+      if (!res.ok) throw new Error("DELETE error");
+    }
+
+    function unlockAdmin() {
+      const p = document.getElementById("adminPinInput").value.trim();
+      if (p !== ADMIN_PIN) {
+        toast("Admin PIN မှားယွင်းနေပါသည်!");
+        return;
+      }
+      document.getElementById("pinGate").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+      refreshAllData();
+    }
+
+    async function refreshAllData() {
+      try {
+        const [u, o, b] = await Promise.all([
+          fbGet("/users"),
+          fbGet("/orders"),
+          fbGet("/bannedUsers")
+        ]);
+        usersMap = (u && typeof u === "object") ? u : {};
+        ordersMap = (o && typeof o === "object") ? o : {};
+        bannedMap = (b && typeof b === "object") ? b : {};
+        document.getElementById("dbConnLabel").textContent = "Firebase Synced ✓";
+        renderAdminAll();
+      } catch (e) {
+        document.getElementById("dbConnLabel").textContent = "Firebase Connection Error";
+        toast("Firebase ချိတ်ဆက်မှု စစ်ဆေးပါ");
+      }
+    }
+
+    function renderAdminAll() {
+      const usersArr = Object.values(usersMap).filter(Boolean);
+      const ordersArr = Object.values(ordersMap).filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const bannedArr = Object.entries(bannedMap).filter(([, v]) => !!v);
+
+      document.getElementById("statUsers").textContent = usersArr.length;
+      document.getElementById("statPending").textContent = ordersArr.filter(x => x.status === "Pending").length;
+      document.getElementById("statBanned").textContent = bannedArr.length;
+
+      // Banned list
+      document.getElementById("bannedListBox").innerHTML = bannedArr.length
+        ? bannedArr.map(([k, info]) => `
+            <div class="row-item">
+              <div>
+                <strong>${info.phone || k}</strong>
+                <div class="sub">${info.reason || "Banned by Admin"}</div>
+              </div>
+              <button type="button" class="btn btn-gray" onclick="unbanPhone('${k}')">Unban</button>
+            </div>
+          `).join("")
+        : `<div class="sub">Ban ထားသော ဖုန်းနံပါတ် မရှိသေးပါ။</div>`;
+
+      // Orders list
+      document.getElementById("ordersListBox").innerHTML = ordersArr.length
+        ? ordersArr.map(ord => {
+            const cls = ord.status === "Confirmed" ? "t-done" : (ord.status === "Rejected" ? "t-rej" : "t-pending");
+            return `
+              <div class="row-item">
+                <div>
+                  <strong>#${ord.id} · ${ord.buyer || "Guest"}</strong> <span class="tag ${cls}">${ord.status}</span>
+                  <div class="sub">${ord.game} (${ord.server}) · x${ord.qty} ${ord.pkg} · <strong>${Number(ord.total || 0).toLocaleString()} MMK</strong></div>
+                  <div class="sub">ID: ${ord.acct} · IGN: ${ord.ign} · ${ord.pay}</div>
+                  <div class="sub">${ord.time || ""}</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-green" onclick="setOrderStatus('${ord.id}', 'Confirmed')">✅ Confirm</button>
+                  <button type="button" class="btn btn-red" onclick="setOrderStatus('${ord.id}', 'Rejected')">✖ Reject</button>
+                  ${ord.ownerPhone ? `<button type="button" class="btn btn-gray" onclick="quickBanFromOrder('${ord.ownerPhone}')">🚫 Ban</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="sub">Order မှတ်တမ်း မရှိသေးပါ။</div>`;
+
+      // Users list
+      document.getElementById("usersListBox").innerHTML = usersArr.length
+        ? usersArr.map(usr => {
+            const isBan = !!bannedMap[phoneKey(usr.phone)];
+            return `
+              <div class="row-item">
+                <div>
+                  <strong>${usr.name || "Player"}</strong> (${usr.phone})
+                  <div class="sub">${isBan ? "🚫 Banned" : "✓ Active"}</div>
+                </div>
+                ${!isBan ? `<button type="button" class="btn btn-red" onclick="quickBanFromOrder('${usr.phone}')">Ban</button>` : `<button type="button" class="btn btn-gray" onclick="unbanPhone('${phoneKey(usr.phone)}')">Unban</button>`}
+              </div>
+            `;
+          }).join("")
+        : `<div class="sub">မှတ်ပုံတင်ထားသော အကောင့် မရှိသေးပါ။</div>`;
+    }
+
+    async function banUserPhone() {
+      const norm = normalizePhone(document.getElementById("banPhoneInput").value.trim());
+      const reason = document.getElementById("banReasonInput").value.trim() || "Fake slip / abuse";
+      if (!norm) {
+        toast("ဖုန်းနံပါတ်မှန် ဖြည့်ပါ (09...)");
+        return;
+      }
+      const key = phoneKey(norm);
+      await fbPut(`/bannedUsers/${key}`, { phone: norm, reason, bannedAt: Date.now() });
+      document.getElementById("banPhoneInput").value = "";
+      document.getElementById("banReasonInput").value = "";
+      toast("Ban စာရင်းထဲ ထည့်ပြီးပါပြီ");
+      refreshAllData();
+    }
+
+    async function quickBanFromOrder(phone) {
+      const norm = normalizePhone(phone) || phone;
+      const key = phoneKey(norm);
+      if (!key) return;
+      await fbPut(`/bannedUsers/${key}`, { phone: norm, reason: "Banned from Admin Panel", bannedAt: Date.now() });
+      toast(`${norm} ကို Ban လိုက်ပါပြီ`);
+      refreshAllData();
+    }
+
+    async function unbanPhone(key) {
+      await fbDelete(`/bannedUsers/${key}`);
+      toast("Unban လုပ်ပြီးပါပြီ");
+      refreshAllData();
+    }
+
+    async function setOrderStatus(orderId, status) {
+      if (!ordersMap[orderId]) return;
+      await fbPut(`/orders/${orderId}/status`, status);
+      toast(`Order #${orderId} -> ${status}`);
+      refreshAllData();
+    }
+  </script>
+</body>
+</html>
