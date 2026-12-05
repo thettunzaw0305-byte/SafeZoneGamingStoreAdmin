@@ -33,7 +33,7 @@
       background: linear-gradient(180deg, #130b24 0%, var(--bg) 100%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 52px;
     }
 
     .topbar {
@@ -60,6 +60,23 @@
       color: var(--gold);
     }
 
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-btn {
+      background: var(--card-2);
+      border: 1px solid var(--purple-bright);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .live-pill {
       font-size: 11px;
       font-weight: 800;
@@ -71,9 +88,35 @@
     }
 
     .wrap {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 14px 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 4px;
     }
 
     .tabs {
@@ -148,8 +191,8 @@
     .btn {
       border: none;
       border-radius: 11px;
-      padding: 10px 14px;
-      font-size: 12.5px;
+      padding: 9px 13px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -193,6 +236,33 @@
     .b-confirmed { background: rgba(34, 197, 94, 0.18); color: var(--green); }
     .b-rejected { background: rgba(244, 63, 94, 0.18); color: var(--red); }
 
+    .finance-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cost-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cost-inp {
+      width: 130px;
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 9px;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
     .actions-row {
       display: flex;
       flex-wrap: wrap;
@@ -207,6 +277,8 @@
     }
 
     .gold { color: var(--gold); font-weight: 800; }
+    .green { color: var(--green); font-weight: 800; }
+    .teal { color: var(--teal); font-weight: 800; }
 
     .toast {
       position: fixed;
@@ -232,21 +304,44 @@
 
   <header class="topbar">
     <div class="brand">SafeZone <span>Admin</span></div>
-    <span class="live-pill" id="liveSyncBadge">● Live Sync</span>
+    <div class="top-right">
+      <button type="button" class="lang-btn" id="adminLangBtn" onclick="toggleAdminLang()">MM / EN</button>
+      <span class="live-pill" id="liveSyncBadge">● Live Sync</span>
+    </div>
   </header>
 
   <div class="wrap">
+    <!-- ==================== ORDER & PROFIT SUMMARY ==================== -->
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-lbl" data-at="pendingLbl">Pending လုပ်ရမည့်ခုရေ</div>
+        <div class="kpi-val" style="color: var(--gold);" id="kpiPendingCount">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl" data-at="confirmedLbl">Confirm လုပ်ပြီးခုရေ</div>
+        <div class="kpi-val" style="color: var(--green);" id="kpiConfirmedCount">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl" data-at="costLbl">စုစုပေါင်း အရင်း (Confirmed)</div>
+        <div class="kpi-val" style="color: var(--teal);" id="kpiTotalCost">0 MMK</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl" data-at="profitLbl">စုစုပေါင်း အမြတ် (Confirmed)</div>
+        <div class="kpi-val" style="color: var(--green);" id="kpiTotalProfit">0 MMK</div>
+      </div>
+    </div>
+
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tab-orders" onclick="switchTab('orders')">Orders</button>
-      <button type="button" class="tab-btn" id="tab-noti" onclick="switchTab('noti')">Noti & News</button>
-      <button type="button" class="tab-btn" id="tab-giveaway" onclick="switchTab('giveaway')">Giveaway</button>
-      <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')">Users / Ban</button>
+      <button type="button" class="tab-btn active" id="tab-orders" onclick="switchTab('orders')" data-at="tabOrders">Orders</button>
+      <button type="button" class="tab-btn" id="tab-noti" onclick="switchTab('noti')" data-at="tabNoti">Noti & News</button>
+      <button type="button" class="tab-btn" id="tab-giveaway" onclick="switchTab('giveaway')" data-at="tabGiveaway">Giveaway</button>
+      <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')" data-at="tabUsers">Users / Ban</button>
     </div>
 
     <!-- ==================== TAB 1: ORDERS ==================== -->
     <div id="panel-orders">
       <div class="card">
-        <div class="card-title">Customer Orders (Real-Time)</div>
+        <div class="card-title" id="ordersCardTitle">Customer Orders & Profit Tracker</div>
         <div id="ordersListBox"><div class="muted-sm">Loading orders...</div></div>
       </div>
     </div>
@@ -254,37 +349,37 @@
     <!-- ==================== TAB 2: NOTI, TICKER & GAME NEWS ==================== -->
     <div id="panel-noti" class="hidden">
       <div class="card">
-        <div class="card-title">1. Ticker & Service Notice (Push Noti to Customer)</div>
-        <label class="lbl">Home Top Ticker Text</label>
+        <div class="card-title" data-at="sec1Title">1. Ticker & Service Notice (Push Noti to Customer)</div>
+        <label class="lbl" data-at="tickerLbl">Home Top Ticker Text</label>
         <input type="text" id="annTickerInput" class="inp" placeholder="ဥပမာ - MLBB & PUBG Top-Up အမြန်ဝန်ဆောင်မှု ပေးနေပါသည်။" />
 
-        <label class="lbl">Notice Title</label>
+        <label class="lbl" data-at="noticeTitleLbl">Notice Title</label>
         <input type="text" id="annNoticeTitleInput" class="inp" placeholder="⚡ Service & Network Notice" />
 
-        <label class="lbl">Notice Body</label>
+        <label class="lbl" data-at="noticeBodyLbl">Notice Body</label>
         <textarea id="annNoticeBodyInput" rows="3" class="ta" placeholder="Customer Noti တွင် ပြသမည့် ကြေညာချက်..."></textarea>
 
-        <button type="button" class="btn btn-primary" onclick="saveAnnouncementAndPushNoti()">Save & Push Notification</button>
+        <button type="button" class="btn btn-primary" onclick="saveAnnouncementAndPushNoti()" data-at="savePushBtn">Save & Push Notification</button>
       </div>
 
       <div class="card">
-        <div class="card-title">2. Inbox Notice Items</div>
-        <label class="lbl">Title</label>
+        <div class="card-title" data-at="sec2Title">2. Inbox Notice Items</div>
+        <label class="lbl" data-at="titleLbl">Title</label>
         <input type="text" id="inboxTitleInput" class="inp" placeholder="ဥပမာ - Server Maintenance Alert" />
 
-        <label class="lbl">Tag</label>
+        <label class="lbl" data-at="tagLbl">Tag</label>
         <input type="text" id="inboxTagInput" class="inp" placeholder="New / Urgent / Promo" value="New" />
 
-        <label class="lbl">Message</label>
+        <label class="lbl" data-at="msgLbl">Message</label>
         <textarea id="inboxBodyInput" rows="2" class="ta" placeholder="အသေးစိတ် အကြောင်းအရာ..."></textarea>
 
-        <button type="button" class="btn btn-primary" onclick="addInboxNotice()">Publish Inbox Notice</button>
+        <button type="button" class="btn btn-primary" onclick="addInboxNotice()" data-at="pubInboxBtn">Publish Inbox Notice</button>
 
         <div id="inboxItemsList" style="margin-top: 12px;"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">3. Auto-Sliding Game Update News</div>
+        <div class="card-title" data-at="sec3Title">3. Auto-Sliding Game Update News</div>
         <div class="row-2">
           <div>
             <label class="lbl">Badge</label>
@@ -296,20 +391,20 @@
           </div>
         </div>
 
-        <label class="lbl">Target Game on Tap</label>
+        <label class="lbl" data-at="targetGameLbl">Target Game on Tap</label>
         <select id="newsTargetGameInput" class="sel">
           <option value="">None (Stay on Home)</option>
           <option value="MLBB">Mobile Legends (MLBB)</option>
           <option value="PUBG">PUBG Mobile (PUBG)</option>
         </select>
 
-        <label class="lbl">Headline (MM)</label>
+        <label class="lbl" data-at="headlineLbl">Headline</label>
         <input type="text" id="newsTitleInput" class="inp" placeholder="Update ခေါင်းစဉ်..." />
 
-        <label class="lbl">Description (MM)</label>
+        <label class="lbl" data-at="descLbl">Description</label>
         <textarea id="newsDescInput" rows="2" class="ta" placeholder="Update အကျဉ်းချုပ်..."></textarea>
 
-        <button type="button" class="btn btn-primary" onclick="addGameNewsItem()">Add to Auto-Slider</button>
+        <button type="button" class="btn btn-primary" onclick="addGameNewsItem()" data-at="addSliderBtn">Add to Auto-Slider</button>
 
         <div id="gameNewsItemsList" style="margin-top: 12px;"></div>
       </div>
@@ -318,27 +413,27 @@
     <!-- ==================== TAB 3: GIVEAWAY ==================== -->
     <div id="panel-giveaway" class="hidden">
       <div class="card">
-        <div class="card-title">Create Giveaway Season</div>
-        <label class="lbl">Title</label>
+        <div class="card-title" data-at="gwCreateTitle">Create Giveaway Season</div>
+        <label class="lbl" data-at="titleLbl">Title</label>
         <input type="text" id="gwTitleInput" class="inp" placeholder="ဥပမာ - December Weekly Pass Giveaway" />
 
-        <label class="lbl">Subtitle</label>
+        <label class="lbl" data-at="subtitleLbl">Subtitle</label>
         <input type="text" id="gwSubtitleInput" class="inp" placeholder="ဆုမဲ အရေအတွက် နှင့် ဖော်ပြချက်" />
 
-        <label class="lbl">Status</label>
+        <label class="lbl" data-at="statusLbl">Status</label>
         <select id="gwStatusInput" class="sel">
           <option value="Active">Active</option>
           <option value="Ended">Ended</option>
         </select>
 
-        <label class="lbl">Details</label>
+        <label class="lbl" data-at="detailLbl">Details</label>
         <textarea id="gwDetailInput" rows="2" class="ta" placeholder="စည်းမျဉ်း သို့မဟုတ် အသေးစိတ်..."></textarea>
 
-        <button type="button" class="btn btn-primary" onclick="addGiveawaySeason()">Publish Giveaway</button>
+        <button type="button" class="btn btn-primary" onclick="addGiveawaySeason()" data-at="pubGwBtn">Publish Giveaway</button>
       </div>
 
       <div class="card">
-        <div class="card-title">Published Giveaways</div>
+        <div class="card-title" data-at="pubGwListTitle">Published Giveaways</div>
         <div id="giveawayListBox"></div>
       </div>
     </div>
@@ -346,13 +441,13 @@
     <!-- ==================== TAB 4: USERS & BAN ==================== -->
     <div id="panel-users" class="hidden">
       <div class="card">
-        <div class="card-title">Ban / Unban Phone Number</div>
+        <div class="card-title" data-at="banCardTitle">Ban / Unban Phone Number</div>
         <input type="tel" id="banPhoneInput" class="inp" placeholder="ဥပမာ - 09779877940 သို့မဟုတ် +959779877940" />
-        <button type="button" class="btn btn-del" style="width:100%; padding:11px;" onclick="banPhoneManual()">Ban Phone Number</button>
+        <button type="button" class="btn btn-del" style="width:100%; padding:11px;" onclick="banPhoneManual()" data-at="banBtn">Ban Phone Number</button>
       </div>
 
       <div class="card">
-        <div class="card-title">Registered Users</div>
+        <div class="card-title" data-at="regUsersTitle">Registered Users</div>
         <div id="usersListBox"><div class="muted-sm">Loading users...</div></div>
       </div>
     </div>
@@ -360,7 +455,88 @@
 
   <script>
     const FIREBASE_DB_URL = "https://safezone-store-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7KisnEu-HMQwldWqd7iPPwBUTUX1B1Kl7VzsA4OpfLTmoJLWA7Uf1vw2gj-uNEW3B4En4wyiQ1nBW/pub?gid=0&single=true&output=csv";
 
+    const ADMIN_TEXT = {
+      MM: {
+        pendingLbl: "Pending လုပ်ရမည့်ခုရေ",
+        confirmedLbl: "Confirm လုပ်ပြီးခုရေ",
+        costLbl: "စုစုပေါင်း အရင်း (Confirmed)",
+        profitLbl: "စုစုပေါင်း အမြတ် (Confirmed)",
+        tabOrders: "Orders",
+        tabNoti: "Noti & News",
+        tabGiveaway: "Giveaway",
+        tabUsers: "Users / Ban",
+        sec1Title: "၁။ Ticker နှင့် Service Notice (Noti ပို့ရန်)",
+        tickerLbl: "Home အပေါ် Ticker စာသား",
+        noticeTitleLbl: "Notice ခေါင်းစဉ်",
+        noticeBodyLbl: "Notice အကြောင်းအရာ",
+        savePushBtn: "သိမ်းပြီး Notification ပို့မည်",
+        sec2Title: "၂။ Inbox Notice များ",
+        titleLbl: "ခေါင်းစဉ်",
+        tagLbl: "Tag",
+        msgLbl: "စာသား",
+        pubInboxBtn: "Inbox Notice တင်မည်",
+        sec3Title: "၃။ Auto-Sliding Game Update News",
+        targetGameLbl: "နှိပ်လျှင် ဖွင့်မည့် ဂိမ်း",
+        headlineLbl: "သတင်း ခေါင်းစဉ်",
+        descLbl: "သတင်း အကျဉ်းချုပ်",
+        addSliderBtn: "Auto-Slider ထဲ ထည့်မည်",
+        gwCreateTitle: "Giveaway အစီအစဉ် ဖန်တီးရန်",
+        subtitleLbl: "ခေါင်းစဉ်ခွဲ",
+        statusLbl: "အခြေအနေ",
+        detailLbl: "အသေးစိတ်",
+        pubGwBtn: "Giveaway တင်မည်",
+        pubGwListTitle: "တင်ထားသော Giveaway များ",
+        banCardTitle: "ဖုန်းနံပါတ် Ban / Unban လုပ်ရန်",
+        banBtn: "ဖုန်းနံပါတ် Ban မည်",
+        regUsersTitle: "မှတ်ပုံတင်ထားသော အကောင့်များ",
+        sellPrice: "ရောင်းဈေး",
+        costPrice: "အရင်း",
+        profitAmt: "အမြတ်",
+        saveCostBtn: "အရင်း သိမ်းမည်"
+      },
+      EN: {
+        pendingLbl: "Pending Orders",
+        confirmedLbl: "Confirmed Orders",
+        costLbl: "Total Cost (Confirmed)",
+        profitLbl: "Net Profit (Confirmed)",
+        tabOrders: "Orders",
+        tabNoti: "Noti & News",
+        tabGiveaway: "Giveaway",
+        tabUsers: "Users / Ban",
+        sec1Title: "1. Ticker & Service Notice (Push Noti to Customer)",
+        tickerLbl: "Home Top Ticker Text",
+        noticeTitleLbl: "Notice Title",
+        noticeBodyLbl: "Notice Body",
+        savePushBtn: "Save & Push Notification",
+        sec2Title: "2. Inbox Notice Items",
+        titleLbl: "Title",
+        tagLbl: "Tag",
+        msgLbl: "Message",
+        pubInboxBtn: "Publish Inbox Notice",
+        sec3Title: "3. Auto-Sliding Game Update News",
+        targetGameLbl: "Target Game on Tap",
+        headlineLbl: "Headline",
+        descLbl: "Description",
+        addSliderBtn: "Add to Auto-Slider",
+        gwCreateTitle: "Create Giveaway Season",
+        subtitleLbl: "Subtitle",
+        statusLbl: "Status",
+        detailLbl: "Details",
+        pubGwBtn: "Publish Giveaway",
+        pubGwListTitle: "Published Giveaways",
+        banCardTitle: "Ban / Unban Phone Number",
+        banBtn: "Ban Phone Number",
+        regUsersTitle: "Registered Users",
+        sellPrice: "Sell",
+        costPrice: "Cost",
+        profitAmt: "Profit",
+        saveCostBtn: "Save Cost"
+      }
+    };
+
+    let adminLang = localStorage.getItem("sz_admin_lang_v1") || "MM";
     let ordersMap = {};
     let usersMap = {};
     let bannedMap = {};
@@ -368,6 +544,7 @@
     let giveawaysMap = {};
     let gameNewsMap = {};
     let announcementObj = null;
+    let sheetPriceLookup = {};
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -390,6 +567,94 @@
 
     function formatMmk(n) {
       return Number(n || 0).toLocaleString("en-US") + " MMK";
+    }
+
+    function calcDefaultProfit(cost) {
+      if (cost < 5000) return 350;
+      if (cost < 15000) return 650;
+      if (cost < 30000) return 1000;
+      if (cost < 60000) return 1500;
+      if (cost < 120000) return 2000;
+      if (cost < 200000) return 3000;
+      if (cost < 400000) return 4000;
+      return 5000;
+    }
+
+    function parseCSVLine(line) {
+      const res = [];
+      let cur = "";
+      let q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') q = !q;
+        else if (ch === "," && !q) { res.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    async function loadSheetCostLookup() {
+      try {
+        const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        const text = await res.text();
+        const lines = text.trim().split(/\r?\n/);
+        if (lines.length < 2) return;
+        const h = parseCSVLine(lines[0]).map(x => x.toLowerCase());
+        const gIdx = h.indexOf("game");
+        const pIdx = h.indexOf("package");
+        const cIdx = h.indexOf("cost");
+        const prIdx = h.indexOf("profit");
+        const map = {};
+        for (let i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          const cols = parseCSVLine(lines[i]);
+          const game = (cols[gIdx] || "").toUpperCase().includes("PUBG") ? "PUBG" : "MLBB";
+          const pkg = (cols[pIdx] || "").trim().toLowerCase();
+          const cost = parseFloat((cols[cIdx] || "0").replace(/,/g, "")) || 0;
+          const rawPr = prIdx >= 0 && cols[prIdx] !== "" ? parseFloat(cols[prIdx]) : NaN;
+          if (!pkg || cost <= 0) continue;
+          const profit = !isNaN(rawPr) ? rawPr : calcDefaultProfit(cost);
+          map[`${game}::${pkg}`] = { cost, profit };
+        }
+        sheetPriceLookup = map;
+        renderOrders();
+      } catch (e) {}
+    }
+
+    function getOrderCostAndProfit(o) {
+      const qty = Math.max(1, Number(o.qty || 1));
+      const totalSell = Number(o.total || 0);
+      if (typeof o.manualCost === "number" && !isNaN(o.manualCost) && o.manualCost >= 0) {
+        const unitCost = o.manualCost;
+        const totalCost = unitCost * qty;
+        const profit = totalSell - totalCost;
+        return { unitCost, totalCost, profit };
+      }
+      const key = `${(o.game || "MLBB").toUpperCase()}::${(o.pkg || "").trim().toLowerCase()}`;
+      const found = sheetPriceLookup[key];
+      if (found) {
+        const totalCost = found.cost * qty;
+        const profit = totalSell - totalCost;
+        return { unitCost: found.cost, totalCost, profit };
+      }
+      return { unitCost: 0, totalCost: 0, profit: 0 };
+    }
+
+    function applyAdminLang(lang) {
+      adminLang = lang === "EN" ? "EN" : "MM";
+      localStorage.setItem("sz_admin_lang_v1", adminLang);
+      const dict = ADMIN_TEXT[adminLang];
+      document.querySelectorAll("[data-at]").forEach(el => {
+        const k = el.getAttribute("data-at");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById("adminLangBtn").textContent = adminLang === "MM" ? "MM / EN" : "EN / MM";
+      renderOrders();
+    }
+
+    function toggleAdminLang() {
+      applyAdminLang(adminLang === "MM" ? "EN" : "MM");
     }
 
     async function fbGet(path) {
@@ -431,20 +696,49 @@
       });
     }
 
+    function updateKpiSummary(list) {
+      let pendingCount = 0;
+      let confirmedCount = 0;
+      let confirmedCost = 0;
+      let confirmedProfit = 0;
+
+      list.forEach(o => {
+        const st = o.status || "Pending";
+        if (st === "Pending") {
+          pendingCount += 1;
+        } else if (st === "Confirmed") {
+          confirmedCount += 1;
+          const fin = getOrderCostAndProfit(o);
+          confirmedCost += fin.totalCost;
+          confirmedProfit += fin.profit;
+        }
+      });
+
+      document.getElementById("kpiPendingCount").textContent = String(pendingCount);
+      document.getElementById("kpiConfirmedCount").textContent = String(confirmedCount);
+      document.getElementById("kpiTotalCost").textContent = formatMmk(confirmedCost);
+      document.getElementById("kpiTotalProfit").textContent = formatMmk(confirmedProfit);
+    }
+
     function renderOrders() {
       const box = document.getElementById("ordersListBox");
       const list = Object.values(ordersMap || {})
         .filter(Boolean)
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
+      updateKpiSummary(list);
+
       if (!list.length) {
-        box.innerHTML = `<div class="muted-sm">Order မရှိသေးပါ။</div>`;
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Order မရှိသေးပါ။" : "No orders yet."}</div>`;
         return;
       }
+
+      const d = ADMIN_TEXT[adminLang];
 
       box.innerHTML = list.map(o => {
         const st = o.status || "Pending";
         const cls = st === "Confirmed" ? "b-confirmed" : (st === "Rejected" ? "b-rejected" : "b-pending");
+        const fin = getOrderCostAndProfit(o);
         return `
           <div class="item-row">
             <div class="item-top">
@@ -452,8 +746,17 @@
               <span class="badge ${cls}">${st}</span>
             </div>
             <div class="muted-sm">Buyer: ${o.buyer || "-"} · ID: ${o.acct || "-"} · IGN: ${o.ign || "-"}</div>
-            <div style="margin-top:4px; font-size:13px;">x${o.qty || 1} ${o.pkg || ""} · <span class="gold">${formatMmk(o.total)}</span> · ${o.pay || ""}</div>
-            <div class="muted-sm" style="margin-top:3px;">${o.time || ""}</div>
+            <div style="margin-top:4px; font-size:13px;">x${o.qty || 1} ${o.pkg || ""} · ${o.pay || ""}</div>
+            <div class="finance-line">
+              <span class="gold">${d.sellPrice}: ${formatMmk(o.total)}</span>
+              <span class="teal">${d.costPrice}: ${formatMmk(fin.totalCost)}</span>
+              <span class="green">${d.profitAmt}: ${formatMmk(fin.profit)}</span>
+            </div>
+            <div class="cost-inline">
+              <input type="number" id="costInp_${o.id}" class="cost-inp" placeholder="${d.costPrice} / 1x" value="${fin.unitCost || ""}" />
+              <button type="button" class="btn btn-warn" onclick="saveOrderUnitCost('${o.id}')">${d.saveCostBtn}</button>
+            </div>
+            <div class="muted-sm" style="margin-top:4px;">${o.time || ""}</div>
             <div class="actions-row">
               <button type="button" class="btn btn-ok" onclick="setOrderStatus('${o.id}', 'Confirmed')">Confirm</button>
               <button type="button" class="btn btn-warn" onclick="setOrderStatus('${o.id}', 'Pending')">Pending</button>
@@ -462,6 +765,22 @@
           </div>
         `;
       }).join("");
+    }
+
+    async function saveOrderUnitCost(orderId) {
+      if (!ordersMap[orderId]) return;
+      const inp = document.getElementById(`costInp_${orderId}`);
+      const val = parseFloat((inp ? inp.value : "0").replace(/,/g, ""));
+      if (isNaN(val) || val < 0) {
+        showToast(adminLang === "MM" ? "အရင်းဈေး မှန်ကန်စွာ ထည့်ပါ" : "Enter valid cost");
+        return;
+      }
+      const updatedAt = Date.now();
+      ordersMap[orderId].manualCost = val;
+      ordersMap[orderId].updatedAt = updatedAt;
+      await fbPatch(`/orders/${orderId}`, { manualCost: val, updatedAt });
+      renderOrders();
+      showToast(adminLang === "MM" ? "အရင်း သိမ်းပြီးပါပြီ" : "Cost saved");
     }
 
     async function setOrderStatus(orderId, status) {
@@ -494,14 +813,14 @@
       };
       announcementObj = payload;
       await fbPut("/announcements", payload);
-      showToast("Announcement & Noti ပို့ပြီးပါပြီ!");
+      showToast(adminLang === "MM" ? "Announcement & Noti ပို့ပြီးပါပြီ!" : "Announcement & Noti pushed!");
     }
 
     function renderInboxList() {
       const box = document.getElementById("inboxItemsList");
       const entries = Object.entries(inboxMap || {});
       if (!entries.length) {
-        box.innerHTML = `<div class="muted-sm">Inbox Notice မရှိသေးပါ။</div>`;
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Inbox Notice မရှိသေးပါ။" : "No Inbox Notice yet."}</div>`;
         return;
       }
       box.innerHTML = entries.map(([id, item]) => `
@@ -523,7 +842,7 @@
       const tag = document.getElementById("inboxTagInput").value.trim() || "New";
       const body = document.getElementById("inboxBodyInput").value.trim();
       if (!title && !body) {
-        showToast("Title သို့မဟုတ် Message ရိုက်ပါ");
+        showToast(adminLang === "MM" ? "Title သို့မဟုတ် Message ရိုက်ပါ" : "Enter Title or Message");
         return;
       }
       const nowTs = Date.now();
@@ -535,7 +854,7 @@
       document.getElementById("inboxTitleInput").value = "";
       document.getElementById("inboxBodyInput").value = "";
       renderInboxList();
-      showToast("Inbox Notice တင်ပြီးပါပြီ!");
+      showToast(adminLang === "MM" ? "Inbox Notice တင်ပြီးပါပြီ!" : "Inbox Notice published!");
     }
 
     async function deleteInboxNotice(id) {
@@ -543,14 +862,14 @@
       await fbDelete(`/inboxNotices/${id}`);
       await fbPatch("/announcements", { updatedAt: Date.now() });
       renderInboxList();
-      showToast("ဖျက်ပြီးပါပြီ");
+      showToast("Deleted");
     }
 
     function renderGameNewsList() {
       const box = document.getElementById("gameNewsItemsList");
       const entries = Object.entries(gameNewsMap || {});
       if (!entries.length) {
-        box.innerHTML = `<div class="muted-sm">Custom Game News မရှိသေးပါ (Default News များ အလုပ်လုပ်နေပါသည်)။</div>`;
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Custom Game News မရှိသေးပါ။" : "No custom Game News yet."}</div>`;
         return;
       }
       box.innerHTML = entries.map(([id, item]) => `
@@ -575,7 +894,7 @@
       const desc = document.getElementById("newsDescInput").value.trim();
 
       if (!title && !desc) {
-        showToast("Headline သို့မဟုတ် Description ရိုက်ပါ");
+        showToast(adminLang === "MM" ? "Headline သို့မဟုတ် Description ရိုက်ပါ" : "Enter Headline or Description");
         return;
       }
 
@@ -587,21 +906,21 @@
       document.getElementById("newsTitleInput").value = "";
       document.getElementById("newsDescInput").value = "";
       renderGameNewsList();
-      showToast("Game Update News ထည့်ပြီးပါပြီ!");
+      showToast(adminLang === "MM" ? "Game Update News ထည့်ပြီးပါပြီ!" : "Game News added!");
     }
 
     async function deleteGameNewsItem(id) {
       delete gameNewsMap[id];
       await fbDelete(`/gameNews/${id}`);
       renderGameNewsList();
-      showToast("ဖျက်ပြီးပါပြီ");
+      showToast("Deleted");
     }
 
     function renderGiveaways() {
       const box = document.getElementById("giveawayListBox");
       const entries = Object.entries(giveawaysMap || {});
       if (!entries.length) {
-        box.innerHTML = `<div class="muted-sm">Giveaway မရှိသေးပါ။</div>`;
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Giveaway မရှိသေးပါ။" : "No Giveaway yet."}</div>`;
         return;
       }
       box.innerHTML = entries.map(([id, g]) => `
@@ -625,7 +944,7 @@
       const detail = document.getElementById("gwDetailInput").value.trim();
 
       if (!title) {
-        showToast("Giveaway Title ရိုက်ပါ");
+        showToast(adminLang === "MM" ? "Giveaway Title ရိုက်ပါ" : "Enter Giveaway Title");
         return;
       }
 
@@ -638,21 +957,21 @@
       document.getElementById("gwSubtitleInput").value = "";
       document.getElementById("gwDetailInput").value = "";
       renderGiveaways();
-      showToast("Giveaway တင်ပြီး Noti ပို့ပြီးပါပြီ!");
+      showToast(adminLang === "MM" ? "Giveaway တင်ပြီး Noti ပို့ပြီးပါပြီ!" : "Giveaway published!");
     }
 
     async function deleteGiveaway(id) {
       delete giveawaysMap[id];
       await fbDelete(`/giveaways/${id}`);
       renderGiveaways();
-      showToast("ဖျက်ပြီးပါပြီ");
+      showToast("Deleted");
     }
 
     function renderUsersAndBan() {
       const box = document.getElementById("usersListBox");
       const users = Object.values(usersMap || {}).filter(Boolean);
       if (!users.length) {
-        box.innerHTML = `<div class="muted-sm">Registered User မရှိသေးပါ။</div>`;
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Registered User မရှိသေးပါ။" : "No registered users."}</div>`;
         return;
       }
       box.innerHTML = users.map(u => {
@@ -680,7 +999,7 @@
       bannedMap[key] = { phone: phone || key, bannedAt: Date.now() };
       await fbPut(`/bannedUsers/${key}`, bannedMap[key]);
       renderUsersAndBan();
-      showToast("Ban လိုက်ပါပြီ");
+      showToast("Banned");
     }
 
     async function unbanKey(key) {
@@ -688,14 +1007,14 @@
       delete bannedMap[key];
       await fbDelete(`/bannedUsers/${key}`);
       renderUsersAndBan();
-      showToast("Unban လိုက်ပါပြီ");
+      showToast("Unbanned");
     }
 
     async function banPhoneManual() {
       const norm = normalizePhone(document.getElementById("banPhoneInput").value.trim());
       const key = phoneKey(norm);
       if (!key) {
-        showToast("ဖုန်းနံပါတ်မှန် ရိုက်ပါ");
+        showToast(adminLang === "MM" ? "ဖုန်းနံပါတ်မှန် ရိုက်ပါ" : "Enter valid phone");
         return;
       }
       await banKey(key, norm);
@@ -738,6 +1057,8 @@
       } catch (e) {}
     }
 
+    applyAdminLang(adminLang);
+    loadSheetCostLookup();
     syncAdminData();
     startAdminStream();
     setInterval(syncAdminData, 2000);
