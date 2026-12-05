@@ -50,21 +50,10 @@
       gap: 10px;
     }
 
-    .brand {
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--text);
-    }
+    .brand { font-size: 16px; font-weight: 900; color: var(--text); }
+    .brand span { color: var(--gold); }
 
-    .brand span {
-      color: var(--gold);
-    }
-
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .top-right { display: flex; align-items: center; gap: 8px; }
 
     .lang-btn {
       background: var(--card-2);
@@ -87,11 +76,7 @@
       border: 1px solid rgba(34, 197, 94, 0.35);
     }
 
-    .wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 14px 16px;
-    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 16px; }
 
     .kpi-grid {
       display: grid;
@@ -107,32 +92,23 @@
       padding: 12px;
     }
 
-    .kpi-lbl {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .kpi-val {
-      font-size: 17px;
-      font-weight: 900;
-      margin-top: 4px;
-    }
+    .kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 17px; font-weight: 900; margin-top: 4px; }
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
       margin-bottom: 14px;
     }
 
     .tab-btn {
-      padding: 10px 6px;
+      padding: 9px 4px;
       border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--card);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -151,20 +127,9 @@
       margin-bottom: 12px;
     }
 
-    .card-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--purple-bright);
-      margin-bottom: 10px;
-    }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--purple-bright); margin-bottom: 10px; }
 
-    .lbl {
-      display: block;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 700;
-    }
+    .lbl { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
 
     .inp, .ta, .sel {
       width: 100%;
@@ -178,15 +143,9 @@
       outline: none;
     }
 
-    .inp:focus, .ta:focus, .sel:focus {
-      border-color: var(--purple-bright);
-    }
+    .inp:focus, .ta:focus, .sel:focus { border-color: var(--purple-bright); }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
     .btn {
       border: none;
@@ -236,49 +195,24 @@
     .b-confirmed { background: rgba(34, 197, 94, 0.18); color: var(--green); }
     .b-rejected { background: rgba(244, 63, 94, 0.18); color: var(--red); }
 
-    .finance-line {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .finance-line { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 12px; font-weight: 700; }
 
-    .cost-inline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-    }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
-    .cost-inp {
-      width: 130px;
-      background: var(--input-bg);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 6px 9px;
-      color: var(--text);
-      font-size: 12px;
-      outline: none;
-    }
-
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .muted-sm {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+    .muted-sm { font-size: 12px; color: var(--muted); line-height: 1.5; }
 
     .gold { color: var(--gold); font-weight: 800; }
     .green { color: var(--green); font-weight: 800; }
     .teal { color: var(--teal); font-weight: 800; }
+
+    .thumb-preview {
+      max-width: 140px;
+      max-height: 90px;
+      border-radius: 9px;
+      object-fit: cover;
+      margin-top: 6px;
+      display: block;
+    }
 
     .toast {
       position: fixed;
@@ -322,34 +256,43 @@
         <div class="kpi-val" style="color: var(--green);" id="kpiConfirmedCount">0</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-lbl" data-at="costLbl">စုစုပေါင်း အရင်း (Confirmed)</div>
+        <div class="kpi-lbl" data-at="costLbl">စုစုပေါင်း အရင်း (Sheet)</div>
         <div class="kpi-val" style="color: var(--teal);" id="kpiTotalCost">0 MMK</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-lbl" data-at="profitLbl">စုစုပေါင်း အမြတ် (Confirmed)</div>
+        <div class="kpi-lbl" data-at="profitLbl">စုစုပေါင်း အမြတ် (Sheet)</div>
         <div class="kpi-val" style="color: var(--green);" id="kpiTotalProfit">0 MMK</div>
       </div>
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tab-orders" onclick="switchTab('orders')" data-at="tabOrders">Orders</button>
-      <button type="button" class="tab-btn" id="tab-noti" onclick="switchTab('noti')" data-at="tabNoti">Noti & News</button>
+      <button type="button" class="tab-btn active" id="tab-orders" onclick="switchTab('orders')" data-at="tabOrders">Pending</button>
+      <button type="button" class="tab-btn" id="tab-done" onclick="switchTab('done')" data-at="tabDone">Done</button>
+      <button type="button" class="tab-btn" id="tab-noti" onclick="switchTab('noti')" data-at="tabNoti">Noti/News</button>
       <button type="button" class="tab-btn" id="tab-giveaway" onclick="switchTab('giveaway')" data-at="tabGiveaway">Giveaway</button>
-      <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')" data-at="tabUsers">Users / Ban</button>
+      <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')" data-at="tabUsers">Users</button>
     </div>
 
-    <!-- ==================== TAB 1: ORDERS ==================== -->
+    <!-- ==================== TAB 1: PENDING ORDERS ==================== -->
     <div id="panel-orders">
       <div class="card">
-        <div class="card-title" id="ordersCardTitle">Customer Orders & Profit Tracker</div>
-        <div id="ordersListBox"><div class="muted-sm">Loading orders...</div></div>
+        <div class="card-title" data-at="pendingListTitle">Pending Orders (Confirm လုပ်သည်နှင့် ချက်ချင်းထွက်သွားမည်)</div>
+        <div id="pendingOrdersBox"><div class="muted-sm">Loading orders...</div></div>
       </div>
     </div>
 
-    <!-- ==================== TAB 2: NOTI, TICKER & GAME NEWS ==================== -->
+    <!-- ==================== TAB 2: CONFIRMED / REJECTED ORDER HISTORY ==================== -->
+    <div id="panel-done" class="hidden">
+      <div class="card">
+        <div class="card-title" data-at="doneListTitle">Confirmed & Rejected Order History</div>
+        <div id="doneOrdersBox"><div class="muted-sm">No completed history yet.</div></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: NOTI, TICKER & IMAGE-FIRST GAME NEWS ==================== -->
     <div id="panel-noti" class="hidden">
       <div class="card">
-        <div class="card-title" data-at="sec1Title">1. Ticker & Service Notice (Push Noti to Customer)</div>
+        <div class="card-title" data-at="sec1Title">၁။ Ticker နှင့် Service Notice (Noti ပို့ရန်)</div>
         <label class="lbl" data-at="tickerLbl">Home Top Ticker Text</label>
         <input type="text" id="annTickerInput" class="inp" placeholder="ဥပမာ - MLBB & PUBG Top-Up အမြန်ဝန်ဆောင်မှု ပေးနေပါသည်။" />
 
@@ -363,7 +306,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title" data-at="sec2Title">2. Inbox Notice Items</div>
+        <div class="card-title" data-at="sec2Title">၂။ Inbox Notice Items</div>
         <label class="lbl" data-at="titleLbl">Title</label>
         <input type="text" id="inboxTitleInput" class="inp" placeholder="ဥပမာ - Server Maintenance Alert" />
 
@@ -379,57 +322,74 @@
       </div>
 
       <div class="card">
-        <div class="card-title" data-at="sec3Title">3. Auto-Sliding Game Update News</div>
-        <div class="row-2">
+        <div class="card-title" data-at="sec3Title">၃။ Game Update News (ပုံကို ဦးစားပေး တင်ရန်)</div>
+        <label class="lbl" data-at="imgFileLbl">Update Image File (ဦးစားပေး)</label>
+        <input type="file" id="newsImgFileInput" accept="image/*" class="inp" onchange="onNewsFileChange(event)" />
+
+        <label class="lbl" data-at="imgUrlLbl">သို့မဟုတ် Image URL</label>
+        <input type="text" id="newsImgUrlInput" class="inp" placeholder="https://... သို့မဟုတ် assets/update.jpg" oninput="onNewsUrlInput()" />
+        <img id="newsAdminPreview" class="thumb-preview hidden" alt="Preview" />
+
+        <div class="row-2" style="margin-top:8px;">
           <div>
             <label class="lbl">Badge</label>
-            <input type="text" id="newsBadgeInput" class="inp" placeholder="MLBB / PUBG / EVENT" />
+            <input type="text" id="newsBadgeInput" class="inp" placeholder="MLBB / PUBG / UPDATE" />
           </div>
           <div>
-            <label class="lbl">Icon Emoji</label>
-            <input type="text" id="newsIconInput" class="inp" placeholder="💎 / 🔫 / 🎉" value="💎" />
+            <label class="lbl" data-at="targetGameLbl">Target Game on Tap</label>
+            <select id="newsTargetGameInput" class="sel">
+              <option value="">None (Stay on Home)</option>
+              <option value="MLBB">Mobile Legends (MLBB)</option>
+              <option value="PUBG">PUBG Mobile (PUBG)</option>
+            </select>
           </div>
         </div>
 
-        <label class="lbl" data-at="targetGameLbl">Target Game on Tap</label>
-        <select id="newsTargetGameInput" class="sel">
-          <option value="">None (Stay on Home)</option>
-          <option value="MLBB">Mobile Legends (MLBB)</option>
-          <option value="PUBG">PUBG Mobile (PUBG)</option>
-        </select>
+        <label class="lbl" data-at="headlineLbl">Headline (Optional)</label>
+        <input type="text" id="newsTitleInput" class="inp" placeholder="ပုံချည်းသက်သက် ထည့်လည်း ရပါသည်" />
 
-        <label class="lbl" data-at="headlineLbl">Headline</label>
-        <input type="text" id="newsTitleInput" class="inp" placeholder="Update ခေါင်းစဉ်..." />
+        <label class="lbl" data-at="descLbl">Description (Optional)</label>
+        <textarea id="newsDescInput" rows="2" class="ta" placeholder="အကျဉ်းချုပ် (လိုအပ်မှ ထည့်ပါ)"></textarea>
 
-        <label class="lbl" data-at="descLbl">Description</label>
-        <textarea id="newsDescInput" rows="2" class="ta" placeholder="Update အကျဉ်းချုပ်..."></textarea>
-
-        <button type="button" class="btn btn-primary" onclick="addGameNewsItem()" data-at="addSliderBtn">Add to Auto-Slider</button>
+        <button type="button" class="btn btn-primary" onclick="addGameNewsItem()" data-at="addSliderBtn">Add to Game Update Slider</button>
 
         <div id="gameNewsItemsList" style="margin-top: 12px;"></div>
       </div>
     </div>
 
-    <!-- ==================== TAB 3: GIVEAWAY ==================== -->
+    <!-- ==================== TAB 4: GIVEAWAY SCHEDULE & RULES ==================== -->
     <div id="panel-giveaway" class="hidden">
       <div class="card">
-        <div class="card-title" data-at="gwCreateTitle">Create Giveaway Season</div>
+        <div class="card-title" data-at="gwCreateTitle">Create Scheduled Giveaway & Rules</div>
+
+        <label class="lbl" data-at="gwImgFileLbl">Giveaway Image File</label>
+        <input type="file" id="gwImgFileInput" accept="image/*" class="inp" onchange="onGwFileChange(event)" />
+
+        <label class="lbl" data-at="imgUrlLbl">သို့မဟုတ် Giveaway Image URL</label>
+        <input type="text" id="gwImgUrlInput" class="inp" placeholder="https://... သို့မဟုတ် assets/giveaway.jpg" oninput="onGwUrlInput()" />
+        <img id="gwAdminPreview" class="thumb-preview hidden" alt="Giveaway Preview" />
+
+        <div class="row-2" style="margin-top:8px;">
+          <div>
+            <label class="lbl" data-at="gwStartLbl">Noti တက်မည့် / စတင်မည့် အချိန်</label>
+            <input type="datetime-local" id="gwStartDateInput" class="inp" />
+          </div>
+          <div>
+            <label class="lbl" data-at="gwEndLbl">ပြီးဆုံးမည့် အချိန် (End Giveaway)</label>
+            <input type="datetime-local" id="gwEndDateInput" class="inp" />
+          </div>
+        </div>
+
         <label class="lbl" data-at="titleLbl">Title</label>
-        <input type="text" id="gwTitleInput" class="inp" placeholder="ဥပမာ - December Weekly Pass Giveaway" />
+        <input type="text" id="gwTitleInput" class="inp" placeholder="ဥပမာ - Weekly Pass Giveaway" />
 
         <label class="lbl" data-at="subtitleLbl">Subtitle</label>
         <input type="text" id="gwSubtitleInput" class="inp" placeholder="ဆုမဲ အရေအတွက် နှင့် ဖော်ပြချက်" />
 
-        <label class="lbl" data-at="statusLbl">Status</label>
-        <select id="gwStatusInput" class="sel">
-          <option value="Active">Active</option>
-          <option value="Ended">Ended</option>
-        </select>
+        <label class="lbl" data-at="gwRulesLbl">Giveaway Rules (Customer ပုံနှိပ်လျှင် ပေါ်မည့် စည်းမျဉ်းများ)</label>
+        <textarea id="gwRulesInput" rows="4" class="ta" placeholder="၁။ Channel Join ရန်&#10;၂။ Game ID မှန်ကန်စွာ ထည့်ရန်..."></textarea>
 
-        <label class="lbl" data-at="detailLbl">Details</label>
-        <textarea id="gwDetailInput" rows="2" class="ta" placeholder="စည်းမျဉ်း သို့မဟုတ် အသေးစိတ်..."></textarea>
-
-        <button type="button" class="btn btn-primary" onclick="addGiveawaySeason()" data-at="pubGwBtn">Publish Giveaway</button>
+        <button type="button" class="btn btn-primary" onclick="addGiveawaySeason()" data-at="pubGwBtn">Save Giveaway</button>
       </div>
 
       <div class="card">
@@ -438,7 +398,7 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 4: USERS & BAN ==================== -->
+    <!-- ==================== TAB 5: USERS & BAN ==================== -->
     <div id="panel-users" class="hidden">
       <div class="card">
         <div class="card-title" data-at="banCardTitle">Ban / Unban Phone Number</div>
@@ -459,14 +419,17 @@
 
     const ADMIN_TEXT = {
       MM: {
-        pendingLbl: "Pending လုပ်ရမည့်ခုရေ",
-        confirmedLbl: "Confirm လုပ်ပြီးခုရေ",
-        costLbl: "စုစုပေါင်း အရင်း (Confirmed)",
-        profitLbl: "စုစုပေါင်း အမြတ် (Confirmed)",
-        tabOrders: "Orders",
-        tabNoti: "Noti & News",
+        pendingLbl: "Pending ကျန်ခုရေ",
+        confirmedLbl: "Confirm ပြီးခုရေ",
+        costLbl: "စုစုပေါင်း အရင်း (Sheet)",
+        profitLbl: "စုစုပေါင်း အမြတ် (Sheet)",
+        tabOrders: "Pending",
+        tabDone: "Done",
+        tabNoti: "Noti/News",
         tabGiveaway: "Giveaway",
-        tabUsers: "Users / Ban",
+        tabUsers: "Users",
+        pendingListTitle: "Pending Orders (Confirm နှိပ်သည်နှင့် List ထဲမှ ချက်ချင်းထွက်သွားမည်)",
+        doneListTitle: "Confirmed & Rejected Order History",
         sec1Title: "၁။ Ticker နှင့် Service Notice (Noti ပို့ရန်)",
         tickerLbl: "Home အပေါ် Ticker စာသား",
         noticeTitleLbl: "Notice ခေါင်းစဉ်",
@@ -477,34 +440,40 @@
         tagLbl: "Tag",
         msgLbl: "စာသား",
         pubInboxBtn: "Inbox Notice တင်မည်",
-        sec3Title: "၃။ Auto-Sliding Game Update News",
+        sec3Title: "၃။ Game Update News (ပုံကို ဦးစားပေး တင်ရန်)",
+        imgFileLbl: "ပုံဖိုင် ရွေးတင်ရန် (ဦးစားပေး)",
+        imgUrlLbl: "သို့မဟုတ် Image URL",
         targetGameLbl: "နှိပ်လျှင် ဖွင့်မည့် ဂိမ်း",
-        headlineLbl: "သတင်း ခေါင်းစဉ်",
-        descLbl: "သတင်း အကျဉ်းချုပ်",
-        addSliderBtn: "Auto-Slider ထဲ ထည့်မည်",
-        gwCreateTitle: "Giveaway အစီအစဉ် ဖန်တီးရန်",
+        headlineLbl: "ခေါင်းစဉ် (မထည့်လည်း ရသည်)",
+        descLbl: "အကျဉ်းချုပ် (မထည့်လည်း ရသည်)",
+        addSliderBtn: "Update Slider ထဲ ထည့်မည်",
+        gwCreateTitle: "Giveaway Schedule နှင့် Rules ထည့်ရန်",
+        gwImgFileLbl: "Giveaway ပုံဖိုင် ရွေးတင်ရန်",
+        gwStartLbl: "Noti တက်မည့် / စတင်မည့် အချိန်",
+        gwEndLbl: "ပြီးဆုံးမည့် အချိန် (End Giveaway)",
         subtitleLbl: "ခေါင်းစဉ်ခွဲ",
-        statusLbl: "အခြေအနေ",
-        detailLbl: "အသေးစိတ်",
-        pubGwBtn: "Giveaway တင်မည်",
+        gwRulesLbl: "Giveaway Rules (Customer ပုံနှိပ်လျှင် ပေါ်မည့် စည်းမျဉ်း)",
+        pubGwBtn: "Giveaway သိမ်းမည်",
         pubGwListTitle: "တင်ထားသော Giveaway များ",
         banCardTitle: "ဖုန်းနံပါတ် Ban / Unban လုပ်ရန်",
         banBtn: "ဖုန်းနံပါတ် Ban မည်",
         regUsersTitle: "မှတ်ပုံတင်ထားသော အကောင့်များ",
         sellPrice: "ရောင်းဈေး",
         costPrice: "အရင်း",
-        profitAmt: "အမြတ်",
-        saveCostBtn: "အရင်း သိမ်းမည်"
+        profitAmt: "အမြတ်"
       },
       EN: {
         pendingLbl: "Pending Orders",
         confirmedLbl: "Confirmed Orders",
-        costLbl: "Total Cost (Confirmed)",
-        profitLbl: "Net Profit (Confirmed)",
-        tabOrders: "Orders",
-        tabNoti: "Noti & News",
+        costLbl: "Total Cost (Sheet)",
+        profitLbl: "Net Profit (Sheet)",
+        tabOrders: "Pending",
+        tabDone: "Done",
+        tabNoti: "Noti/News",
         tabGiveaway: "Giveaway",
-        tabUsers: "Users / Ban",
+        tabUsers: "Users",
+        pendingListTitle: "Pending Orders (Disappears from list immediately on Confirm)",
+        doneListTitle: "Confirmed & Rejected Order History",
         sec1Title: "1. Ticker & Service Notice (Push Noti to Customer)",
         tickerLbl: "Home Top Ticker Text",
         noticeTitleLbl: "Notice Title",
@@ -515,24 +484,27 @@
         tagLbl: "Tag",
         msgLbl: "Message",
         pubInboxBtn: "Publish Inbox Notice",
-        sec3Title: "3. Auto-Sliding Game Update News",
+        sec3Title: "3. Game Update News (Image-First)",
+        imgFileLbl: "Upload Image File (Priority)",
+        imgUrlLbl: "Or Image URL",
         targetGameLbl: "Target Game on Tap",
-        headlineLbl: "Headline",
-        descLbl: "Description",
-        addSliderBtn: "Add to Auto-Slider",
-        gwCreateTitle: "Create Giveaway Season",
+        headlineLbl: "Headline (Optional)",
+        descLbl: "Description (Optional)",
+        addSliderBtn: "Add to Update Slider",
+        gwCreateTitle: "Create Scheduled Giveaway & Rules",
+        gwImgFileLbl: "Upload Giveaway Image",
+        gwStartLbl: "Start / Noti Time",
+        gwEndLbl: "End Time (End Giveaway)",
         subtitleLbl: "Subtitle",
-        statusLbl: "Status",
-        detailLbl: "Details",
-        pubGwBtn: "Publish Giveaway",
+        gwRulesLbl: "Giveaway Rules (Shown when customer taps banner)",
+        pubGwBtn: "Save Giveaway",
         pubGwListTitle: "Published Giveaways",
         banCardTitle: "Ban / Unban Phone Number",
         banBtn: "Ban Phone Number",
         regUsersTitle: "Registered Users",
         sellPrice: "Sell",
         costPrice: "Cost",
-        profitAmt: "Profit",
-        saveCostBtn: "Save Cost"
+        profitAmt: "Profit"
       }
     };
 
@@ -545,6 +517,9 @@
     let gameNewsMap = {};
     let announcementObj = null;
     let sheetPriceLookup = {};
+
+    let newsImageDraft = "";
+    let gwImageDraft = "";
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -625,20 +600,14 @@
     function getOrderCostAndProfit(o) {
       const qty = Math.max(1, Number(o.qty || 1));
       const totalSell = Number(o.total || 0);
-      if (typeof o.manualCost === "number" && !isNaN(o.manualCost) && o.manualCost >= 0) {
-        const unitCost = o.manualCost;
-        const totalCost = unitCost * qty;
-        const profit = totalSell - totalCost;
-        return { unitCost, totalCost, profit };
-      }
       const key = `${(o.game || "MLBB").toUpperCase()}::${(o.pkg || "").trim().toLowerCase()}`;
       const found = sheetPriceLookup[key];
       if (found) {
         const totalCost = found.cost * qty;
         const profit = totalSell - totalCost;
-        return { unitCost: found.cost, totalCost, profit };
+        return { totalCost, profit };
       }
-      return { unitCost: 0, totalCost: 0, profit: 0 };
+      return { totalCost: 0, profit: 0 };
     }
 
     function applyAdminLang(lang) {
@@ -690,19 +659,19 @@
     }
 
     function switchTab(tab) {
-      ["orders", "noti", "giveaway", "users"].forEach(t => {
+      ["orders", "done", "noti", "giveaway", "users"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("active", t === tab);
         document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
       });
     }
 
-    function updateKpiSummary(list) {
+    function updateKpiSummary(allList) {
       let pendingCount = 0;
       let confirmedCount = 0;
       let confirmedCost = 0;
       let confirmedProfit = 0;
 
-      list.forEach(o => {
+      allList.forEach(o => {
         const st = o.status || "Pending";
         if (st === "Pending") {
           pendingCount += 1;
@@ -720,67 +689,63 @@
       document.getElementById("kpiTotalProfit").textContent = formatMmk(confirmedProfit);
     }
 
+    function renderOrderCardHtml(o, isPendingTab) {
+      const st = o.status || "Pending";
+      const cls = st === "Confirmed" ? "b-confirmed" : (st === "Rejected" ? "b-rejected" : "b-pending");
+      const fin = getOrderCostAndProfit(o);
+      const d = ADMIN_TEXT[adminLang];
+      const actionButtons = isPendingTab
+        ? `
+          <button type="button" class="btn btn-ok" onclick="setOrderStatus('${o.id}', 'Confirmed')">Confirm</button>
+          <button type="button" class="btn btn-del" onclick="setOrderStatus('${o.id}', 'Rejected')">Reject</button>
+        `
+        : `
+          <button type="button" class="btn btn-warn" onclick="setOrderStatus('${o.id}', 'Pending')">Move to Pending</button>
+        `;
+
+      return `
+        <div class="item-row">
+          <div class="item-top">
+            <strong>#${o.id} · ${o.game || ""} (${o.server || ""})</strong>
+            <span class="badge ${cls}">${st}</span>
+          </div>
+          <div class="muted-sm">Buyer: ${o.buyer || "-"} · ID: ${o.acct || "-"} · IGN: ${o.ign || "-"}</div>
+          <div style="margin-top:4px; font-size:13px;">x${o.qty || 1} ${o.pkg || ""} · ${o.pay || ""}</div>
+          <div class="finance-line">
+            <span class="gold">${d.sellPrice}: ${formatMmk(o.total)}</span>
+            <span class="teal">${d.costPrice}: ${formatMmk(fin.totalCost)}</span>
+            <span class="green">${d.profitAmt}: ${formatMmk(fin.profit)}</span>
+          </div>
+          <div class="muted-sm" style="margin-top:4px;">${o.time || ""}</div>
+          <div class="actions-row">${actionButtons}</div>
+        </div>
+      `;
+    }
+
     function renderOrders() {
-      const box = document.getElementById("ordersListBox");
-      const list = Object.values(ordersMap || {})
+      const pendingBox = document.getElementById("pendingOrdersBox");
+      const doneBox = document.getElementById("doneOrdersBox");
+
+      const allList = Object.values(ordersMap || {})
         .filter(Boolean)
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      updateKpiSummary(list);
+      updateKpiSummary(allList);
 
-      if (!list.length) {
-        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Order မရှိသေးပါ။" : "No orders yet."}</div>`;
-        return;
+      const pendingList = allList.filter(o => (o.status || "Pending") === "Pending");
+      const doneList = allList.filter(o => (o.status || "Pending") !== "Pending");
+
+      if (!pendingList.length) {
+        pendingBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Pending Order မရှိပါ။" : "No pending orders."}</div>`;
+      } else {
+        pendingBox.innerHTML = pendingList.map(o => renderOrderCardHtml(o, true)).join("");
       }
 
-      const d = ADMIN_TEXT[adminLang];
-
-      box.innerHTML = list.map(o => {
-        const st = o.status || "Pending";
-        const cls = st === "Confirmed" ? "b-confirmed" : (st === "Rejected" ? "b-rejected" : "b-pending");
-        const fin = getOrderCostAndProfit(o);
-        return `
-          <div class="item-row">
-            <div class="item-top">
-              <strong>#${o.id} · ${o.game || ""} (${o.server || ""})</strong>
-              <span class="badge ${cls}">${st}</span>
-            </div>
-            <div class="muted-sm">Buyer: ${o.buyer || "-"} · ID: ${o.acct || "-"} · IGN: ${o.ign || "-"}</div>
-            <div style="margin-top:4px; font-size:13px;">x${o.qty || 1} ${o.pkg || ""} · ${o.pay || ""}</div>
-            <div class="finance-line">
-              <span class="gold">${d.sellPrice}: ${formatMmk(o.total)}</span>
-              <span class="teal">${d.costPrice}: ${formatMmk(fin.totalCost)}</span>
-              <span class="green">${d.profitAmt}: ${formatMmk(fin.profit)}</span>
-            </div>
-            <div class="cost-inline">
-              <input type="number" id="costInp_${o.id}" class="cost-inp" placeholder="${d.costPrice} / 1x" value="${fin.unitCost || ""}" />
-              <button type="button" class="btn btn-warn" onclick="saveOrderUnitCost('${o.id}')">${d.saveCostBtn}</button>
-            </div>
-            <div class="muted-sm" style="margin-top:4px;">${o.time || ""}</div>
-            <div class="actions-row">
-              <button type="button" class="btn btn-ok" onclick="setOrderStatus('${o.id}', 'Confirmed')">Confirm</button>
-              <button type="button" class="btn btn-warn" onclick="setOrderStatus('${o.id}', 'Pending')">Pending</button>
-              <button type="button" class="btn btn-del" onclick="setOrderStatus('${o.id}', 'Rejected')">Reject</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function saveOrderUnitCost(orderId) {
-      if (!ordersMap[orderId]) return;
-      const inp = document.getElementById(`costInp_${orderId}`);
-      const val = parseFloat((inp ? inp.value : "0").replace(/,/g, ""));
-      if (isNaN(val) || val < 0) {
-        showToast(adminLang === "MM" ? "အရင်းဈေး မှန်ကန်စွာ ထည့်ပါ" : "Enter valid cost");
-        return;
+      if (!doneList.length) {
+        doneBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "ပြီးစီးပြီးသား Order History မရှိသေးပါ။" : "No completed order history yet."}</div>`;
+      } else {
+        doneBox.innerHTML = doneList.map(o => renderOrderCardHtml(o, false)).join("");
       }
-      const updatedAt = Date.now();
-      ordersMap[orderId].manualCost = val;
-      ordersMap[orderId].updatedAt = updatedAt;
-      await fbPatch(`/orders/${orderId}`, { manualCost: val, updatedAt });
-      renderOrders();
-      showToast(adminLang === "MM" ? "အရင်း သိမ်းပြီးပါပြီ" : "Cost saved");
     }
 
     async function setOrderStatus(orderId, status) {
@@ -791,6 +756,57 @@
       await fbPatch(`/orders/${orderId}`, { status, updatedAt });
       renderOrders();
       showToast(`#${orderId} -> ${status}`);
+    }
+
+    function readImageFileToDataUrl(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => callback(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function onNewsFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      readImageFileToDataUrl(file, dataUrl => {
+        newsImageDraft = dataUrl;
+        const img = document.getElementById("newsAdminPreview");
+        img.src = dataUrl;
+        img.classList.remove("hidden");
+      });
+    }
+
+    function onNewsUrlInput() {
+      const u = document.getElementById("newsImgUrlInput").value.trim();
+      newsImageDraft = u;
+      const img = document.getElementById("newsAdminPreview");
+      if (u) {
+        img.src = u;
+        img.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+      }
+    }
+
+    function onGwFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      readImageFileToDataUrl(file, dataUrl => {
+        gwImageDraft = dataUrl;
+        const img = document.getElementById("gwAdminPreview");
+        img.src = dataUrl;
+        img.classList.remove("hidden");
+      });
+    }
+
+    function onGwUrlInput() {
+      const u = document.getElementById("gwImgUrlInput").value.trim();
+      gwImageDraft = u;
+      const img = document.getElementById("gwAdminPreview");
+      if (u) {
+        img.src = u;
+        img.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+      }
     }
 
     function renderAnnouncementForm() {
@@ -869,16 +885,17 @@
       const box = document.getElementById("gameNewsItemsList");
       const entries = Object.entries(gameNewsMap || {});
       if (!entries.length) {
-        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Custom Game News မရှိသေးပါ။" : "No custom Game News yet."}</div>`;
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Custom Game News ပုံများ မရှိသေးပါ။" : "No custom Game News images yet."}</div>`;
         return;
       }
       box.innerHTML = entries.map(([id, item]) => `
         <div class="item-row">
           <div class="item-top">
-            <strong>${item.icon || "🎮"} ${item.title || ""}</strong>
+            <strong>${item.title || item.badge || "Update Image"}</strong>
             <span class="badge b-pending">${item.badge || "UPDATE"}</span>
           </div>
-          <div class="muted-sm">${item.desc || ""}</div>
+          ${item.imageUrl ? `<img src="${item.imageUrl}" class="thumb-preview" alt="News" />` : ""}
+          ${item.desc ? `<div class="muted-sm" style="margin-top:6px;">${item.desc}</div>` : ""}
           <div class="actions-row">
             <button type="button" class="btn btn-del" onclick="deleteGameNewsItem('${id}')">Delete</button>
           </div>
@@ -888,25 +905,30 @@
 
     async function addGameNewsItem() {
       const badge = document.getElementById("newsBadgeInput").value.trim() || "GAME UPDATE";
-      const icon = document.getElementById("newsIconInput").value.trim() || "💎";
       const targetGame = document.getElementById("newsTargetGameInput").value;
       const title = document.getElementById("newsTitleInput").value.trim();
       const desc = document.getElementById("newsDescInput").value.trim();
+      const imageUrl = newsImageDraft || document.getElementById("newsImgUrlInput").value.trim();
 
-      if (!title && !desc) {
-        showToast(adminLang === "MM" ? "Headline သို့မဟုတ် Description ရိုက်ပါ" : "Enter Headline or Description");
+      if (!imageUrl && !title && !desc) {
+        showToast(adminLang === "MM" ? "ပုံ အရင်ထည့်ပါ" : "Please attach or enter an image");
         return;
       }
 
       const nowTs = Date.now();
       const id = "NEWS_" + nowTs;
-      const item = { badge, icon, targetGame, title, desc, createdAt: nowTs, updatedAt: nowTs };
+      const item = { badge, icon: "🖼️", imageUrl, targetGame, title, desc, createdAt: nowTs, updatedAt: nowTs };
       gameNewsMap[id] = item;
       await fbPut(`/gameNews/${id}`, item);
+
+      newsImageDraft = "";
+      document.getElementById("newsImgFileInput").value = "";
+      document.getElementById("newsImgUrlInput").value = "";
+      document.getElementById("newsAdminPreview").classList.add("hidden");
       document.getElementById("newsTitleInput").value = "";
       document.getElementById("newsDescInput").value = "";
       renderGameNewsList();
-      showToast(adminLang === "MM" ? "Game Update News ထည့်ပြီးပါပြီ!" : "Game News added!");
+      showToast(adminLang === "MM" ? "Game Update ပုံ ထည့်ပြီးပါပြီ!" : "Game Update image added!");
     }
 
     async function deleteGameNewsItem(id) {
@@ -916,6 +938,18 @@
       showToast("Deleted");
     }
 
+    function computeAdminGiveawayState(g) {
+      if (g.endDate) {
+        const endTs = new Date(g.endDate).getTime();
+        if (!isNaN(endTs) && Date.now() > endTs) return "End Giveaway";
+      }
+      if (g.startDate) {
+        const startTs = new Date(g.startDate).getTime();
+        if (!isNaN(startTs) && Date.now() < startTs) return "Scheduled";
+      }
+      return "Active";
+    }
+
     function renderGiveaways() {
       const box = document.getElementById("giveawayListBox");
       const entries = Object.entries(giveawaysMap || {});
@@ -923,41 +957,70 @@
         box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Giveaway မရှိသေးပါ။" : "No Giveaway yet."}</div>`;
         return;
       }
-      box.innerHTML = entries.map(([id, g]) => `
-        <div class="item-row">
-          <div class="item-top">
-            <strong>${g.title || "Giveaway"}</strong>
-            <span class="badge b-confirmed">${g.status || "Active"}</span>
+      box.innerHTML = entries.map(([id, g]) => {
+        const st = computeAdminGiveawayState(g);
+        const cls = st === "End Giveaway" ? "b-rejected" : (st === "Scheduled" ? "b-pending" : "b-confirmed");
+        return `
+          <div class="item-row">
+            <div class="item-top">
+              <strong>${g.title || "Giveaway"}</strong>
+              <span class="badge ${cls}">${st}</span>
+            </div>
+            ${g.imageUrl ? `<img src="${g.imageUrl}" class="thumb-preview" alt="Giveaway" />` : ""}
+            <div class="muted-sm" style="margin-top:6px;">${g.subtitle || ""}</div>
+            ${g.startDate ? `<div class="muted-sm">Start: ${g.startDate.replace("T", " ")}</div>` : ""}
+            ${g.endDate ? `<div class="muted-sm">End: ${g.endDate.replace("T", " ")}</div>` : ""}
+            ${g.rules ? `<div class="muted-sm" style="margin-top:4px;">Rules: ${g.rules}</div>` : ""}
+            <div class="actions-row">
+              <button type="button" class="btn btn-del" onclick="deleteGiveaway('${id}')">Delete</button>
+            </div>
           </div>
-          <div class="muted-sm">${g.subtitle || ""} · ${g.detail || ""}</div>
-          <div class="actions-row">
-            <button type="button" class="btn btn-del" onclick="deleteGiveaway('${id}')">Delete</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function addGiveawaySeason() {
       const title = document.getElementById("gwTitleInput").value.trim();
       const subtitle = document.getElementById("gwSubtitleInput").value.trim();
-      const status = document.getElementById("gwStatusInput").value;
-      const detail = document.getElementById("gwDetailInput").value.trim();
+      const rules = document.getElementById("gwRulesInput").value.trim();
+      const startDate = document.getElementById("gwStartDateInput").value;
+      const endDate = document.getElementById("gwEndDateInput").value;
+      const imageUrl = gwImageDraft || document.getElementById("gwImgUrlInput").value.trim();
 
-      if (!title) {
-        showToast(adminLang === "MM" ? "Giveaway Title ရိုက်ပါ" : "Enter Giveaway Title");
+      if (!title && !imageUrl) {
+        showToast(adminLang === "MM" ? "Giveaway Title သို့မဟုတ် ပုံ ထည့်ပါ" : "Enter Giveaway Title or image");
         return;
       }
 
       const nowTs = Date.now();
       const id = "GW_" + nowTs;
-      const item = { title, subtitle, status, detail, published: true, createdAt: nowTs, updatedAt: nowTs };
+      const item = {
+        title: title || "Giveaway",
+        subtitle,
+        rules,
+        detail: rules,
+        startDate,
+        endDate,
+        imageUrl,
+        status: "Active",
+        published: true,
+        createdAt: nowTs,
+        updatedAt: nowTs
+      };
       giveawaysMap[id] = item;
       await fbPut(`/giveaways/${id}`, item);
+
+      gwImageDraft = "";
+      document.getElementById("gwImgFileInput").value = "";
+      document.getElementById("gwImgUrlInput").value = "";
+      document.getElementById("gwAdminPreview").classList.add("hidden");
       document.getElementById("gwTitleInput").value = "";
       document.getElementById("gwSubtitleInput").value = "";
-      document.getElementById("gwDetailInput").value = "";
+      document.getElementById("gwRulesInput").value = "";
+      document.getElementById("gwStartDateInput").value = "";
+      document.getElementById("gwEndDateInput").value = "";
       renderGiveaways();
-      showToast(adminLang === "MM" ? "Giveaway တင်ပြီး Noti ပို့ပြီးပါပြီ!" : "Giveaway published!");
+      showToast(adminLang === "MM" ? "Giveaway သိမ်းပြီးပါပြီ!" : "Giveaway saved!");
     }
 
     async function deleteGiveaway(id) {
@@ -1062,6 +1125,7 @@
     syncAdminData();
     startAdminStream();
     setInterval(syncAdminData, 2000);
+    setInterval(renderGiveaways, 10000);
   </script>
 </body>
 </html>
