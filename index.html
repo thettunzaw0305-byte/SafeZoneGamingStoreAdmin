@@ -787,9 +787,15 @@
     }
 
 
-    function renderOrders() {
+        function renderOrders() {
       const pendingBox = document.getElementById("pendingOrdersBox");
       const doneBox = document.getElementById("doneOrdersBox");
+
+      const activeEl = document.activeElement;
+      const focusedId = activeEl && activeEl.id && activeEl.id.startsWith("rejReason_")
+        ? activeEl.id
+        : null;
+      const focusedValue = focusedId ? activeEl.value : "";
 
       const allList = Object.values(ordersMap || {})
         .filter(Boolean)
@@ -811,9 +817,18 @@
       } else {
         doneBox.innerHTML = doneList.map(o => renderOrderCardHtml(o, false)).join("");
       }
-    }
 
-        async function setOrderStatus(orderId, status) {
+      if (focusedId) {
+        const restoredEl = document.getElementById(focusedId);
+        if (restoredEl) {
+          restoredEl.value = focusedValue;
+          restoredEl.focus();
+        }
+      }
+        }
+    
+
+            async function setOrderStatus(orderId, status) {
       if (!ordersMap[orderId]) return;
       const updatedAt = Date.now();
       const reasonEl = document.getElementById("rejReason_" + orderId);
@@ -825,10 +840,14 @@
       ordersMap[orderId].rejectReason = rejectReason;
       ordersMap[orderId].updatedAt = updatedAt;
 
-      await fbPatch(`/orders/${orderId}`, { status, rejectReason, updatedAt });
       renderOrders();
       showToast(`#${orderId} -> ${status}`);
-    }
+
+      try {
+        await fbPatch(`/orders/${orderId}`, { status, rejectReason, updatedAt });
+      } catch (e) {}
+            }
+    
 
     async function deleteOrderRecord(orderId) {
       if (!ordersMap[orderId]) return;
