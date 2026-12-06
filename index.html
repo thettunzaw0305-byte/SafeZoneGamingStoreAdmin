@@ -1168,6 +1168,10 @@
     }
 
     async function syncAdminData() {
+      const activeEl = document.activeElement;
+const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+if (isTyping) return;
+      
       try {
         const [ord, usr, ban, ann, inb, gw, news] = await Promise.all([
           fbGet("/orders"),
