@@ -198,7 +198,20 @@
     .finance-line { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 12px; font-weight: 700; }
 
     .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .mini-note-inp {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 10px;
+      color: var(--text);
+      font-size: 12px;
+      margin-top: 8px;
+      outline: none;
+    }
+    .mini-note-inp:focus { border-color: var(--purple-bright); }
 
+    
     .muted-sm { font-size: 12px; color: var(--muted); line-height: 1.5; }
 
     .gold { color: var(--gold); font-weight: 800; }
@@ -235,7 +248,15 @@
 </head>
 <body>
   <div id="toast" class="toast">Saved!</div>
-
+  <div id="adminPinGate" style="position:fixed;inset:0;z-index:90;background:#0f091a;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="width:100%;max-width:340px;margin:0;text-align:center;">
+      <div class="card-title" style="font-size:16px;">SafeZone Admin PIN</div>
+      <div class="muted-sm" style="margin-bottom:12px;">Admin PIN ရိုက်ထည့်ပါ</div>
+      <input type="password" id="adminPinInput" class="inp" placeholder="••••" style="text-align:center;letter-spacing:4px;" />
+      <button type="button" class="btn btn-primary" onclick="unlockAdminPin()">Unlock</button>
+    </div>
+  </div>
+  
   <header class="topbar">
     <div class="brand">SafeZone <span>Admin</span></div>
     <div class="top-right">
@@ -416,7 +437,25 @@
   <script>
     const FIREBASE_DB_URL = "https://safezone-store-default-rtdb.asia-southeast1.firebasedatabase.app";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7KisnEu-HMQwldWqd7iPPwBUTUX1B1Kl7VzsA4OpfLTmoJLWA7Uf1vw2gj-uNEW3B4En4wyiQ1nBW/pub?gid=0&single=true&output=csv";
+    const ADMIN_PIN_CODE = "8526";
 
+    function unlockAdminPin() {
+      const val = (document.getElementById("adminPinInput").value || "").trim();
+      if (val === ADMIN_PIN_CODE) {
+        sessionStorage.setItem("sz_admin_unlocked_v1", "1");
+        document.getElementById("adminPinGate").classList.add("hidden");
+      } else {
+        showToast("Wrong PIN");
+      }
+    }
+
+    if (sessionStorage.getItem("sz_admin_unlocked_v1") === "1") {
+      document.addEventListener("DOMContentLoaded", () => {
+        const g = document.getElementById("adminPinGate");
+        if (g) g.classList.add("hidden");
+      });
+    }
+    
     const ADMIN_TEXT = {
       MM: {
         pendingLbl: "Pending ကျန်ခုရေ",
@@ -689,18 +728,42 @@
       document.getElementById("kpiTotalProfit").textContent = formatMmk(confirmedProfit);
     }
 
+        function copyOrderAccount(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copied: " + text)).catch(() => {});
+      } else {
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+        showToast("Copied: " + text);
+      }
+    }
+
     function renderOrderCardHtml(o, isPendingTab) {
       const st = o.status || "Pending";
       const cls = st === "Confirmed" ? "b-confirmed" : (st === "Rejected" ? "b-rejected" : "b-pending");
       const fin = getOrderCostAndProfit(o);
       const d = ADMIN_TEXT[adminLang];
+      const acctFull = o.server ? `${o.acct || ""} (${o.server})` : `${o.acct || ""}`;
+
       const actionButtons = isPendingTab
         ? `
-          <button type="button" class="btn btn-ok" onclick="setOrderStatus('${o.id}', 'Confirmed')">Confirm</button>
-          <button type="button" class="btn btn-del" onclick="setOrderStatus('${o.id}', 'Rejected')">Reject</button>
+          <input type="text" id="rejReason_${o.id}" class="mini-note-inp" placeholder="${adminLang === "MM" ? "Reject ဖြစ်ရင် အကြောင်းပြချက် (ဥပမာ - ID မှား / Slip မရှင်း)" : "Reject reason (optional)"}" value="${o.rejectReason || ""}" />
+          <div class="actions-row">
+            <button type="button" class="btn btn-ok" onclick="setOrderStatus('${o.id}', 'Confirmed')">Confirm</button>
+            <button type="button" class="btn btn-del" onclick="setOrderStatus('${o.id}', 'Rejected')">Reject</button>
+            <button type="button" class="btn btn-warn" onclick="copyOrderAccount('${acctFull.replace(/'/g, "")}')">Copy ID</button>
+          </div>
         `
         : `
-          <button type="button" class="btn btn-warn" onclick="setOrderStatus('${o.id}', 'Pending')">Move to Pending</button>
+          <div class="actions-row">
+            <button type="button" class="btn btn-warn" onclick="setOrderStatus('${o.id}', 'Pending')">Move to Pending</button>
+            <button type="button" class="btn btn-del" onclick="deleteOrderRecord('${o.id}')">Delete</button>
+          </div>
         `;
 
       return `
@@ -716,11 +779,13 @@
             <span class="teal">${d.costPrice}: ${formatMmk(fin.totalCost)}</span>
             <span class="green">${d.profitAmt}: ${formatMmk(fin.profit)}</span>
           </div>
+          ${o.rejectReason ? `<div class="muted-sm" style="color:var(--red); margin-top:4px;">Reason: ${o.rejectReason}</div>` : ""}
           <div class="muted-sm" style="margin-top:4px;">${o.time || ""}</div>
-          <div class="actions-row">${actionButtons}</div>
+          ${actionButtons}
         </div>
       `;
     }
+
 
     function renderOrders() {
       const pendingBox = document.getElementById("pendingOrdersBox");
@@ -748,15 +813,33 @@
       }
     }
 
-    async function setOrderStatus(orderId, status) {
+        async function setOrderStatus(orderId, status) {
       if (!ordersMap[orderId]) return;
       const updatedAt = Date.now();
+      const reasonEl = document.getElementById("rejReason_" + orderId);
+      const rejectReason = status === "Rejected"
+        ? (reasonEl ? reasonEl.value.trim() : (ordersMap[orderId].rejectReason || ""))
+        : "";
+
       ordersMap[orderId].status = status;
+      ordersMap[orderId].rejectReason = rejectReason;
       ordersMap[orderId].updatedAt = updatedAt;
-      await fbPatch(`/orders/${orderId}`, { status, updatedAt });
+
+      await fbPatch(`/orders/${orderId}`, { status, rejectReason, updatedAt });
       renderOrders();
       showToast(`#${orderId} -> ${status}`);
     }
+
+    async function deleteOrderRecord(orderId) {
+      if (!ordersMap[orderId]) return;
+      const ok = confirm(adminLang === "MM" ? `#${orderId} order ကို ဖျက်မှာ သေချာလား?` : `Delete order #${orderId}?`);
+      if (!ok) return;
+      delete ordersMap[orderId];
+      await fbDelete(`/orders/${orderId}`);
+      renderOrders();
+      showToast("Order deleted");
+    }
+    
 
     function readImageFileToDataUrl(file, callback) {
       if (!file) return;
