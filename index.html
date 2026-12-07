@@ -6,117 +6,120 @@
   <title>SafeZone Admin Panel</title>
   <style>
     :root {
-      --bg: #11091f;
-      --card: #1d1133;
-      --card-2: #271744;
-      --line: rgba(192, 132, 252, 0.24);
+      --bg: #0f091a;
+      --card: #1d1230;
+      --card-2: #271840;
+      --input-bg: #120a21;
+      --line: rgba(192, 132, 252, 0.22);
       --purple: #9333ea;
       --purple-bright: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
       --gold: #facc15;
       --teal: #2dd4bf;
       --green: #22c55e;
       --red: #f43f5e;
       --text: #f8fafc;
-      --muted: #b8a8d4;
+      --muted: #b7a9cc;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
     body {
-      background: linear-gradient(180deg, #150b27 0%, #0c0617 100%);
+      background: linear-gradient(180deg, #130b24 0%, var(--bg) 100%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 50px;
+      padding-bottom: 52px;
     }
 
-    .wrap { max-width: 780px; margin: 0 auto; padding: 14px 16px; }
-
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(18, 10, 33, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 16px;
-      background: rgba(24, 13, 43, 0.92);
-      border-bottom: 1px solid var(--line);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(10px);
     }
 
-    .brand { font-size: 16px; font-weight: 900; }
+    .brand { font-size: 16px; font-weight: 900; color: var(--text); }
     .brand span { color: var(--gold); }
 
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 13px;
-      font-size: 12.5px;
+    .top-right { display: flex; align-items: center; gap: 8px; }
+
+    .lang-btn {
+      background: var(--card-2);
+      border: 1px solid var(--purple-bright);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
-      color: #fff;
-      background: var(--purple);
     }
 
-    .btn:hover { background: var(--purple-bright); }
-    .btn-green { background: #16a34a; }
-    .btn-red { background: #e11d48; }
-    .btn-ghost { background: var(--card-2); border: 1px solid var(--line); color: var(--text); }
+    .live-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
 
-    .stats-grid {
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 16px; }
+
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    @media (max-width: 600px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .stat-card {
+    .kpi-box {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 12px;
     }
 
-    .stat-lbl { font-size: 11px; color: var(--muted); }
-    .stat-val { font-size: 18px; font-weight: 900; margin-top: 4px; color: var(--gold); }
+    .kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 17px; font-weight: 900; margin-top: 4px; }
 
     .tabs {
-      display: flex;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
       margin-bottom: 14px;
-      flex-wrap: wrap;
     }
 
     .tab-btn {
-      background: var(--card);
+      padding: 9px 4px;
+      border-radius: 12px;
       border: 1px solid var(--line);
+      background: var(--card);
       color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
     }
 
     .tab-btn.active {
-      background: rgba(168, 85, 247, 0.22);
+      background: var(--purple-soft);
       border-color: var(--purple-bright);
-      color: #fff;
+      color: var(--text);
     }
 
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .order-card {
+    .card {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -124,26 +127,75 @@
       margin-bottom: 12px;
     }
 
-    .order-top {
+    .card-title { font-size: 14px; font-weight: 800; color: var(--purple-bright); margin-bottom: 10px; }
+
+    .lbl { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+
+    .inp, .ta, .sel {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13.5px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .inp:focus, .ta:focus, .sel:focus { border-color: var(--purple-bright); }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), #7e22ce);
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 13.5px;
+    }
+
+    .btn-ok { background: rgba(34, 197, 94, 0.18); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .btn-warn { background: rgba(250, 204, 21, 0.18); color: var(--gold); border: 1px solid rgba(250, 204, 21, 0.35); }
+    .btn-del { background: rgba(244, 63, 94, 0.18); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    .item-row {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      margin-bottom: 6px;
     }
 
     .badge {
-      padding: 3px 10px;
-      border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
-    .st-pending { background: rgba(250, 204, 21, 0.16); color: var(--gold); }
-    .st-confirmed { background: rgba(34, 197, 94, 0.18); color: var(--green); }
-    .st-rejected { background: rgba(244, 63, 94, 0.18); color: var(--red); }
+    .b-pending { background: rgba(250, 204, 21, 0.16); color: var(--gold); }
+    .b-confirmed { background: rgba(34, 197, 94, 0.18); color: var(--green); }
+    .b-rejected { background: rgba(244, 63, 94, 0.18); color: var(--red); }
 
-    .pay-chip {
+    .pay-badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 7px;
@@ -152,9 +204,10 @@
       background: rgba(56, 189, 248, 0.16);
       color: #38bdf8;
       border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-left: 4px;
     }
 
-    .pay-chip.wave {
+    .pay-badge.wave {
       background: rgba(250, 204, 21, 0.16);
       color: #facc15;
       border-color: rgba(250, 204, 21, 0.35);
@@ -163,66 +216,36 @@
     .receipt-box {
       margin-top: 10px;
       padding: 10px;
-      background: var(--card-2);
+      background: var(--input-bg);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 11px;
     }
 
     .receipt-thumb {
-      width: 120px;
-      height: 120px;
+      width: 112px;
+      height: 112px;
       object-fit: cover;
       border-radius: 10px;
-      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      border: 1.5px solid var(--purple-bright);
       cursor: pointer;
       display: block;
       margin-top: 6px;
     }
 
-    .actions-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    .panel-box {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .inp {
-      width: 100%;
-      background: #120922;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-size: 13px;
-      margin-top: 8px;
-      outline: none;
-    }
-
-    .hidden { display: none !important; }
-
-    /* Fullscreen Receipt Viewer Modal */
-    .modal-bg {
+    .receipt-modal-bg {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.86);
-      z-index: 999;
+      z-index: 120;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
 
-    .modal-bg.open { display: flex; }
+    .receipt-modal-bg.open { display: flex; }
 
-    .modal-card {
+    .receipt-modal-card {
       max-width: 480px;
       width: 100%;
       background: var(--card);
@@ -232,12 +255,44 @@
       text-align: center;
     }
 
-    .modal-img {
+    .receipt-modal-img {
       width: 100%;
       max-height: 75vh;
       object-fit: contain;
       border-radius: 12px;
       background: #0b0614;
+      margin-top: 10px;
+    }
+
+    .finance-line { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 12px; font-weight: 700; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .mini-note-inp {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 10px;
+      color: var(--text);
+      font-size: 12px;
+      margin-top: 8px;
+      outline: none;
+    }
+    .mini-note-inp:focus { border-color: var(--purple-bright); }
+
+    .muted-sm { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    .gold { color: var(--gold); font-weight: 800; }
+    .green { color: var(--green); font-weight: 800; }
+    .teal { color: var(--teal); font-weight: 800; }
+
+    .thumb-preview {
+      max-width: 140px;
+      max-height: 90px;
+      border-radius: 9px;
+      object-fit: cover;
+      margin-top: 6px;
+      display: block;
     }
 
     .toast {
@@ -245,436 +300,1034 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(-100px);
-      background: var(--purple);
+      background: #7e22ce;
       color: #fff;
-      padding: 8px 18px;
+      padding: 9px 18px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 800;
-      z-index: 1200;
+      z-index: 99;
       transition: transform 0.22s ease;
     }
 
     .toast.show { transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast">Updated</div>
+  <div id="toast" class="toast">Saved!</div>
+  <div id="adminPinGate" style="position:fixed;inset:0;z-index:90;background:#0f091a;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="width:100%;max-width:340px;margin:0;text-align:center;">
+      <div class="card-title" style="font-size:16px;">SafeZone Admin PIN</div>
+      <div class="muted-sm" style="margin-bottom:12px;">Admin PIN ရိုက်ထည့်ပါ</div>
+      <input type="password" id="adminPinInput" class="inp" placeholder="••••" style="text-align:center;letter-spacing:4px;" />
+      <button type="button" class="btn btn-primary" onclick="unlockAdminPin()">Unlock</button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Receipt Modal for KBZPay / WavePay -->
+  <div id="adminReceiptModal" class="receipt-modal-bg" onclick="closeAdminReceiptModal()">
+    <div class="receipt-modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong id="adminReceiptModalTitle" style="font-size:14px;">Payment Receipt</strong>
+        <button type="button" class="btn btn-del" onclick="closeAdminReceiptModal()">✕ Close</button>
+      </div>
+      <img id="adminReceiptModalImg" class="receipt-modal-img" src="" alt="Receipt Fullscreen" />
+    </div>
+  </div>
 
   <header class="topbar">
-    <div class="brand">SafeZone <span>ADMIN</span></div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-ghost" onclick="loadAllAdminData()">↻ Refresh</button>
+    <div class="brand">SafeZone <span>Admin</span></div>
+    <div class="top-right">
+      <button type="button" class="lang-btn" id="adminLangBtn" onclick="toggleAdminLang()">MM / EN</button>
+      <span class="live-pill" id="liveSyncBadge">● Live Sync</span>
     </div>
   </header>
 
   <div class="wrap">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-lbl">Pending Orders</div>
-        <div class="stat-val" id="statPending">0</div>
+    <!-- ==================== ORDER & PROFIT SUMMARY ==================== -->
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-lbl" data-at="pendingLbl">Pending လုပ်ရမည့်ခုရေ</div>
+        <div class="kpi-val" style="color: var(--gold);" id="kpiPendingCount">0</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-lbl">Confirmed</div>
-        <div class="stat-val" id="statConfirmed" style="color:var(--green);">0</div>
+      <div class="kpi-box">
+        <div class="kpi-lbl" data-at="confirmedLbl">Confirm လုပ်ပြီးခုရေ</div>
+        <div class="kpi-val" style="color: var(--green);" id="kpiConfirmedCount">0</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-lbl">Rejected</div>
-        <div class="stat-val" id="statRejected" style="color:var(--red);">0</div>
+      <div class="kpi-box">
+        <div class="kpi-lbl" data-at="costLbl">စုစုပေါင်း အရင်း (Sheet)</div>
+        <div class="kpi-val" style="color: var(--teal);" id="kpiTotalCost">0 MMK</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-lbl">Confirmed MMK</div>
-        <div class="stat-val" id="statRevenue" style="color:var(--teal);">0 MMK</div>
+      <div class="kpi-box">
+        <div class="kpi-lbl" data-at="profitLbl">စုစုပေါင်း အမြတ် (Sheet)</div>
+        <div class="kpi-val" style="color: var(--green);" id="kpiTotalProfit">0 MMK</div>
       </div>
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabOrders" onclick="switchAdminTab('orders')">🧾 Orders</button>
-      <button type="button" class="tab-btn" id="tabNotices" onclick="switchAdminTab('notices')">🔔 Notice &amp; Maintenance</button>
-      <button type="button" class="tab-btn" id="tabGiveaways" onclick="switchAdminTab('giveaways')">🎁 Giveaways</button>
+      <button type="button" class="tab-btn active" id="tab-orders" onclick="switchTab('orders')" data-at="tabOrders">Pending</button>
+      <button type="button" class="tab-btn" id="tab-done" onclick="switchTab('done')" data-at="tabDone">Done</button>
+      <button type="button" class="tab-btn" id="tab-noti" onclick="switchTab('noti')" data-at="tabNoti">Noti/News</button>
+      <button type="button" class="tab-btn" id="tab-giveaway" onclick="switchTab('giveaway')" data-at="tabGiveaway">Giveaway</button>
+      <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')" data-at="tabUsers">Users</button>
     </div>
 
-    <!-- ORDERS SECTION -->
-    <div id="sectionOrders">
-      <div class="filter-row">
-        <button type="button" class="tab-btn active" id="fltAll" onclick="setOrderFilter('ALL')">All</button>
-        <button type="button" class="tab-btn" id="fltPending" onclick="setOrderFilter('Pending')">Pending</button>
-        <button type="button" class="tab-btn" id="fltConfirmed" onclick="setOrderFilter('Confirmed')">Confirmed</button>
-        <button type="button" class="tab-btn" id="fltRejected" onclick="setOrderFilter('Rejected')">Rejected</button>
+    <!-- ==================== TAB 1: PENDING ORDERS ==================== -->
+    <div id="panel-orders">
+      <div class="card">
+        <div class="card-title" data-at="pendingListTitle">Pending Orders (Confirm လုပ်သည်နှင့် ချက်ချင်းထွက်သွားမည်)</div>
+        <div id="pendingOrdersBox"><div class="muted-sm">Loading orders...</div></div>
       </div>
-      <div id="ordersListContainer">Loading orders...</div>
     </div>
 
-    <!-- NOTICES & MAINTENANCE SECTION -->
-    <div id="sectionNotices" class="hidden">
-      <div class="panel-box">
-        <h3 style="font-size:15px; margin-bottom:6px;">Send Notice / Server Maintenance</h3>
-        <select id="notiTypeSelect" class="inp">
-          <option value="notice">Notice (အသိပေးစာ)</option>
-          <option value="maintenance">Server Maintenance</option>
-          <option value="service">Service Notice</option>
-        </select>
-        <input type="text" id="notiTitleInput" class="inp" placeholder="ခေါင်းစဉ် (Title)" />
-        <textarea id="notiMsgInput" class="inp" rows="3" placeholder="အသေးစိတ် အကြောင်းအရာ (Message)"></textarea>
-        <button type="button" class="btn" style="margin-top:10px;" onclick="publishNoticeItem()">Publish to Customer</button>
+    <!-- ==================== TAB 2: CONFIRMED / REJECTED ORDER HISTORY ==================== -->
+    <div id="panel-done" class="hidden">
+      <div class="card">
+        <div class="card-title" data-at="doneListTitle">Confirmed & Rejected Order History</div>
+        <div id="doneOrdersBox"><div class="muted-sm">No completed history yet.</div></div>
       </div>
-      <div id="noticesListContainer"></div>
     </div>
 
-    <!-- GIVEAWAYS SECTION -->
-    <div id="sectionGiveaways" class="hidden">
-      <div class="panel-box">
-        <h3 style="font-size:15px; margin-bottom:6px;">Create Giveaway</h3>
-        <input type="text" id="gwTitleInput" class="inp" placeholder="Giveaway ခေါင်းစဉ် (ဥပမာ - Weekly Pass Giveaway)" />
-        <textarea id="gwDescInput" class="inp" rows="3" placeholder="ဆုလက်ဆောင်နှင့် စည်းကမ်းချက်များ"></textarea>
-        <button type="button" class="btn" style="margin-top:10px;" onclick="publishGiveawayItem()">Publish Giveaway</button>
-      </div>
-      <div id="giveawaysListContainer"></div>
-    </div>
-  </div>
+    <!-- ==================== TAB 3: NOTI, TICKER & IMAGE-FIRST GAME NEWS ==================== -->
+    <div id="panel-noti" class="hidden">
+      <div class="card">
+        <div class="card-title" data-at="sec1Title">၁။ Ticker နှင့် Service Notice (Noti ပို့ရန်)</div>
+        <label class="lbl" data-at="tickerLbl">Home Top Ticker Text</label>
+        <input type="text" id="annTickerInput" class="inp" placeholder="ဥပမာ - MLBB & PUBG Top-Up အမြန်ဝန်ဆောင်မှု ပေးနေပါသည်။" />
 
-  <!-- Fullscreen Receipt Modal -->
-  <div id="receiptViewerModal" class="modal-bg" onclick="closeReceiptModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong id="receiptViewerTitle">Payment Receipt</strong>
-        <button type="button" class="btn btn-ghost" onclick="closeReceiptModal()">✕ Close</button>
+        <label class="lbl" data-at="noticeTitleLbl">Notice Title</label>
+        <input type="text" id="annNoticeTitleInput" class="inp" placeholder="⚡ Service & Network Notice" />
+
+        <label class="lbl" data-at="noticeBodyLbl">Notice Body</label>
+        <textarea id="annNoticeBodyInput" rows="3" class="ta" placeholder="Customer Noti တွင် ပြသမည့် ကြေညာချက်..."></textarea>
+
+        <button type="button" class="btn btn-primary" onclick="saveAnnouncementAndPushNoti()" data-at="savePushBtn">Save & Push Notification</button>
       </div>
-      <img id="receiptViewerImg" class="modal-img" src="" alt="Payment Receipt" />
+
+      <div class="card">
+        <div class="card-title" data-at="sec2Title">၂။ Inbox Notice Items</div>
+        <label class="lbl" data-at="titleLbl">Title</label>
+        <input type="text" id="inboxTitleInput" class="inp" placeholder="ဥပမာ - Server Maintenance Alert" />
+
+        <label class="lbl" data-at="tagLbl">Tag</label>
+        <input type="text" id="inboxTagInput" class="inp" placeholder="New / Urgent / Promo" value="New" />
+
+        <label class="lbl" data-at="msgLbl">Message</label>
+        <textarea id="inboxBodyInput" rows="2" class="ta" placeholder="အသေးစိတ် အကြောင်းအရာ..."></textarea>
+
+        <button type="button" class="btn btn-primary" onclick="addInboxNotice()" data-at="pubInboxBtn">Publish Inbox Notice</button>
+
+        <div id="inboxItemsList" style="margin-top: 12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-at="sec3Title">၃။ Game Update News (ပုံကို ဦးစားပေး တင်ရန်)</div>
+        <label class="lbl" data-at="imgFileLbl">Update Image File (ဦးစားပေး)</label>
+        <input type="file" id="newsImgFileInput" accept="image/*" class="inp" onchange="onNewsFileChange(event)" />
+
+        <label class="lbl" data-at="imgUrlLbl">သို့မဟုတ် Image URL</label>
+        <input type="text" id="newsImgUrlInput" class="inp" placeholder="https://... သို့မဟုတ် assets/update.jpg" oninput="onNewsUrlInput()" />
+        <img id="newsAdminPreview" class="thumb-preview hidden" alt="Preview" />
+
+        <div class="row-2" style="margin-top:8px;">
+          <div>
+            <label class="lbl">Badge</label>
+            <input type="text" id="newsBadgeInput" class="inp" placeholder="MLBB / PUBG / UPDATE" />
+          </div>
+          <div>
+            <label class="lbl" data-at="targetGameLbl">Target Game on Tap</label>
+            <select id="newsTargetGameInput" class="sel">
+              <option value="">None (Stay on Home)</option>
+              <option value="MLBB">Mobile Legends (MLBB)</option>
+              <option value="PUBG">PUBG Mobile (PUBG)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="lbl" data-at="headlineLbl">Headline (Optional)</label>
+        <input type="text" id="newsTitleInput" class="inp" placeholder="ပုံချည်းသက်သက် ထည့်လည်း ရပါသည်" />
+
+        <label class="lbl" data-at="descLbl">Description (Optional)</label>
+        <textarea id="newsDescInput" rows="2" class="ta" placeholder="အကျဉ်းချုပ် (လိုအပ်မှ ထည့်ပါ)"></textarea>
+
+        <button type="button" class="btn btn-primary" onclick="addGameNewsItem()" data-at="addSliderBtn">Add to Game Update Slider</button>
+
+        <div id="gameNewsItemsList" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: GIVEAWAY SCHEDULE & RULES ==================== -->
+    <div id="panel-giveaway" class="hidden">
+      <div class="card">
+        <div class="card-title" data-at="gwCreateTitle">Create Scheduled Giveaway & Rules</div>
+
+        <label class="lbl" data-at="gwImgFileLbl">Giveaway Image File</label>
+        <input type="file" id="gwImgFileInput" accept="image/*" class="inp" onchange="onGwFileChange(event)" />
+
+        <label class="lbl" data-at="imgUrlLbl">သို့မဟုတ် Giveaway Image URL</label>
+        <input type="text" id="gwImgUrlInput" class="inp" placeholder="https://... သို့မဟုတ် assets/giveaway.jpg" oninput="onGwUrlInput()" />
+        <img id="gwAdminPreview" class="thumb-preview hidden" alt="Giveaway Preview" />
+
+        <div class="row-2" style="margin-top:8px;">
+          <div>
+            <label class="lbl" data-at="gwStartLbl">Noti တက်မည့် / စတင်မည့် အချိန်</label>
+            <input type="datetime-local" id="gwStartDateInput" class="inp" />
+          </div>
+          <div>
+            <label class="lbl" data-at="gwEndLbl">ပြီးဆုံးမည့် အချိန် (End Giveaway)</label>
+            <input type="datetime-local" id="gwEndDateInput" class="inp" />
+          </div>
+        </div>
+
+        <label class="lbl" data-at="titleLbl">Title</label>
+        <input type="text" id="gwTitleInput" class="inp" placeholder="ဥပမာ - Weekly Pass Giveaway" />
+
+        <label class="lbl" data-at="subtitleLbl">Subtitle</label>
+        <input type="text" id="gwSubtitleInput" class="inp" placeholder="ဆုမဲ အရေအတွက် နှင့် ဖော်ပြချက်" />
+
+        <label class="lbl" data-at="gwRulesLbl">Giveaway Rules (Customer ပုံနှိပ်လျှင် ပေါ်မည့် စည်းမျဉ်းများ)</label>
+        <textarea id="gwRulesInput" rows="4" class="ta" placeholder="၁။ Channel Join ရန်&#10;၂။ Game ID မှန်ကန်စွာ ထည့်ရန်..."></textarea>
+
+        <button type="button" class="btn btn-primary" onclick="addGiveawaySeason()" data-at="pubGwBtn">Save Giveaway</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-at="pubGwListTitle">Published Giveaways</div>
+        <div id="giveawayListBox"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: USERS & BAN ==================== -->
+    <div id="panel-users" class="hidden">
+      <div class="card">
+        <div class="card-title" data-at="banCardTitle">Ban / Unban Phone Number</div>
+        <input type="tel" id="banPhoneInput" class="inp" placeholder="ဥပမာ - 09779877940 သို့မဟုတ် +959779877940" />
+        <button type="button" class="btn btn-del" style="width:100%; padding:11px;" onclick="banPhoneManual()" data-at="banBtn">Ban Phone Number</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-at="regUsersTitle">Registered Users</div>
+        <div id="usersListBox"><div class="muted-sm">Loading users...</div></div>
+      </div>
     </div>
   </div>
 
   <script>
     const FIREBASE_DB_URL = "https://safezone-store-default-rtdb.asia-southeast1.firebasedatabase.app";
-    let allAdminOrders = [];
-    let currentOrderFilter = "ALL";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7KisnEu-HMQwldWqd7iPPwBUTUX1B1Kl7VzsA4OpfLTmoJLWA7Uf1vw2gj-uNEW3B4En4wyiQ1nBW/pub?gid=0&single=true&output=csv";
+    const ADMIN_PIN_CODE = "8526";
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2000);
+    function unlockAdminPin() {
+      const val = (document.getElementById("adminPinInput").value || "").trim();
+      if (val === ADMIN_PIN_CODE) {
+        sessionStorage.setItem("sz_admin_unlocked_v1", "1");
+        document.getElementById("adminPinGate").classList.add("hidden");
+      } else {
+        showToast("Wrong PIN");
+      }
     }
 
-    function escapeHtml(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    if (sessionStorage.getItem("sz_admin_unlocked_v1") === "1") {
+      document.addEventListener("DOMContentLoaded", () => {
+        const g = document.getElementById("adminPinGate");
+        if (g) g.classList.add("hidden");
+      });
+    }
+
+    const ADMIN_TEXT = {
+      MM: {
+        pendingLbl: "Pending ကျန်ခုရေ",
+        confirmedLbl: "Confirm ပြီးခုရေ",
+        costLbl: "စုစုပေါင်း အရင်း (Sheet)",
+        profitLbl: "စုစုပေါင်း အမြတ် (Sheet)",
+        tabOrders: "Pending",
+        tabDone: "Done",
+        tabNoti: "Noti/News",
+        tabGiveaway: "Giveaway",
+        tabUsers: "Users",
+        pendingListTitle: "Pending Orders (Confirm နှိပ်သည်နှင့် List ထဲမှ ချက်ချင်းထွက်သွားမည်)",
+        doneListTitle: "Confirmed & Rejected Order History",
+        sec1Title: "၁။ Ticker နှင့် Service Notice (Noti ပို့ရန်)",
+        tickerLbl: "Home အပေါ် Ticker စာသား",
+        noticeTitleLbl: "Notice ခေါင်းစဉ်",
+        noticeBodyLbl: "Notice အကြောင်းအရာ",
+        savePushBtn: "သိမ်းပြီး Notification ပို့မည်",
+        sec2Title: "၂။ Inbox Notice များ",
+        titleLbl: "ခေါင်းစဉ်",
+        tagLbl: "Tag",
+        msgLbl: "စာသား",
+        pubInboxBtn: "Inbox Notice တင်မည်",
+        sec3Title: "၃။ Game Update News (ပုံကို ဦးစားပေး တင်ရန်)",
+        imgFileLbl: "ပုံဖိုင် ရွေးတင်ရန် (ဦးစားပေး)",
+        imgUrlLbl: "သို့မဟုတ် Image URL",
+        targetGameLbl: "နှိပ်လျှင် ဖွင့်မည့် ဂိမ်း",
+        headlineLbl: "ခေါင်းစဉ် (မထည့်လည်း ရသည်)",
+        descLbl: "အကျဉ်းချုပ် (မထည့်လည်း ရသည်)",
+        addSliderBtn: "Update Slider ထဲ ထည့်မည်",
+        gwCreateTitle: "Giveaway Schedule နှင့် Rules ထည့်ရန်",
+        gwImgFileLbl: "Giveaway ပုံဖိုင် ရွေးတင်ရန်",
+        gwStartLbl: "Noti တက်မည့် / စတင်မည့် အချိန်",
+        gwEndLbl: "ပြီးဆုံးမည့် အချိန် (End Giveaway)",
+        subtitleLbl: "ခေါင်းစဉ်ခွဲ",
+        gwRulesLbl: "Giveaway Rules (Customer ပုံနှိပ်လျှင် ပေါ်မည့် စည်းမျဉ်း)",
+        pubGwBtn: "Giveaway သိမ်းမည်",
+        pubGwListTitle: "တင်ထားသော Giveaway များ",
+        banCardTitle: "ဖုန်းနံပါတ် Ban / Unban လုပ်ရန်",
+        banBtn: "ဖုန်းနံပါတ် Ban မည်",
+        regUsersTitle: "မှတ်ပုံတင်ထားသော အကောင့်များ",
+        sellPrice: "ရောင်းဈေး",
+        costPrice: "အရင်း",
+        profitAmt: "အမြတ်"
+      },
+      EN: {
+        pendingLbl: "Pending Orders",
+        confirmedLbl: "Confirmed Orders",
+        costLbl: "Total Cost (Sheet)",
+        profitLbl: "Net Profit (Sheet)",
+        tabOrders: "Pending",
+        tabDone: "Done",
+        tabNoti: "Noti/News",
+        tabGiveaway: "Giveaway",
+        tabUsers: "Users",
+        pendingListTitle: "Pending Orders (Disappears from list immediately on Confirm)",
+        doneListTitle: "Confirmed & Rejected Order History",
+        sec1Title: "1. Ticker & Service Notice (Push Noti to Customer)",
+        tickerLbl: "Home Top Ticker Text",
+        noticeTitleLbl: "Notice Title",
+        noticeBodyLbl: "Notice Body",
+        savePushBtn: "Save & Push Notification",
+        sec2Title: "2. Inbox Notice Items",
+        titleLbl: "Title",
+        tagLbl: "Tag",
+        msgLbl: "Message",
+        pubInboxBtn: "Publish Inbox Notice",
+        sec3Title: "3. Game Update News (Image-First)",
+        imgFileLbl: "Upload Image File (Priority)",
+        imgUrlLbl: "Or Image URL",
+        targetGameLbl: "Target Game on Tap",
+        headlineLbl: "Headline (Optional)",
+        descLbl: "Description (Optional)",
+        addSliderBtn: "Add to Update Slider",
+        gwCreateTitle: "Create Scheduled Giveaway & Rules",
+        gwImgFileLbl: "Upload Giveaway Image",
+        gwStartLbl: "Start / Noti Time",
+        gwEndLbl: "End Time (End Giveaway)",
+        subtitleLbl: "Subtitle",
+        gwRulesLbl: "Giveaway Rules (Shown when customer taps banner)",
+        pubGwBtn: "Save Giveaway",
+        pubGwListTitle: "Published Giveaways",
+        banCardTitle: "Ban / Unban Phone Number",
+        banBtn: "Ban Phone Number",
+        regUsersTitle: "Registered Users",
+        sellPrice: "Sell",
+        costPrice: "Cost",
+        profitAmt: "Profit"
+      }
+    };
+
+    let adminLang = localStorage.getItem("sz_admin_lang_v1") || "MM";
+    let ordersMap = {};
+    let usersMap = {};
+    let bannedMap = {};
+    let inboxMap = {};
+    let giveawaysMap = {};
+    let gameNewsMap = {};
+    let announcementObj = null;
+    let sheetPriceLookup = {};
+
+    let newsImageDraft = "";
+    let gwImageDraft = "";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function phoneKey(phone) {
+      return (phone || "").replace(/[^\d]/g, "");
+    }
+
+    function normalizePhone(raw) {
+      const digits = (raw || "").replace(/[^\d+]/g, "");
+      if (/^09\d{7,9}$/.test(digits)) return "+959" + digits.slice(2);
+      if (/^959\d{7,9}$/.test(digits)) return "+" + digits;
+      if (/^\+959\d{7,9}$/.test(digits)) return digits;
+      return digits;
     }
 
     function formatMmk(n) {
       return Number(n || 0).toLocaleString("en-US") + " MMK";
     }
 
-    function switchAdminTab(tab) {
-      document.getElementById("tabOrders").classList.toggle("active", tab === "orders");
-      document.getElementById("tabNotices").classList.toggle("active", tab === "notices");
-      document.getElementById("tabGiveaways").classList.toggle("active", tab === "giveaways");
-
-      document.getElementById("sectionOrders").classList.toggle("hidden", tab !== "orders");
-      document.getElementById("sectionNotices").classList.toggle("hidden", tab !== "notices");
-      document.getElementById("sectionGiveaways").classList.toggle("hidden", tab !== "giveaways");
-
-      if (tab === "notices") loadNoticesList();
-      if (tab === "giveaways") loadGiveawaysList();
+    function calcDefaultProfit(cost) {
+      if (cost < 5000) return 350;
+      if (cost < 15000) return 650;
+      if (cost < 30000) return 1000;
+      if (cost < 60000) return 1500;
+      if (cost < 120000) return 2000;
+      if (cost < 200000) return 3000;
+      if (cost < 400000) return 4000;
+      return 5000;
     }
 
-    function setOrderFilter(flt) {
-      currentOrderFilter = flt;
-      ["All", "Pending", "Confirmed", "Rejected"].forEach(k => {
-        const btn = document.getElementById("flt" + k);
-        if (btn) btn.classList.toggle("active", k.toLowerCase() === flt.toLowerCase());
+    function parseCSVLine(line) {
+      const res = [];
+      let cur = "";
+      let q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') q = !q;
+        else if (ch === "," && !q) { res.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    async function loadSheetCostLookup() {
+      try {
+        const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        const text = await res.text();
+        const lines = text.trim().split(/\r?\n/);
+        if (lines.length < 2) return;
+        const h = parseCSVLine(lines[0]).map(x => x.toLowerCase());
+        const gIdx = h.indexOf("game");
+        const pIdx = h.indexOf("package");
+        const cIdx = h.indexOf("cost");
+        const prIdx = h.indexOf("profit");
+        const map = {};
+        for (let i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          const cols = parseCSVLine(lines[i]);
+          const game = (cols[gIdx] || "").toUpperCase().includes("PUBG") ? "PUBG" : "MLBB";
+          const pkg = (cols[pIdx] || "").trim().toLowerCase();
+          const cost = parseFloat((cols[cIdx] || "0").replace(/,/g, "")) || 0;
+          const rawPr = prIdx >= 0 && cols[prIdx] !== "" ? parseFloat(cols[prIdx]) : NaN;
+          if (!pkg || cost <= 0) continue;
+          const profit = !isNaN(rawPr) ? rawPr : calcDefaultProfit(cost);
+          map[`${game}::${pkg}`] = { cost, profit };
+        }
+        sheetPriceLookup = map;
+        renderOrders();
+      } catch (e) {}
+    }
+
+    function getOrderCostAndProfit(o) {
+      const qty = Math.max(1, Number(o.qty || 1));
+      const totalSell = Number(o.total || 0);
+      const key = `${(o.game || "MLBB").toUpperCase()}::${(o.pkg || "").trim().toLowerCase()}`;
+      const found = sheetPriceLookup[key];
+      if (found) {
+        const totalCost = found.cost * qty;
+        const profit = totalSell - totalCost;
+        return { totalCost, profit };
+      }
+      return { totalCost: 0, profit: 0 };
+    }
+
+    function applyAdminLang(lang) {
+      adminLang = lang === "EN" ? "EN" : "MM";
+      localStorage.setItem("sz_admin_lang_v1", adminLang);
+      const dict = ADMIN_TEXT[adminLang];
+      document.querySelectorAll("[data-at]").forEach(el => {
+        const k = el.getAttribute("data-at");
+        if (dict[k]) el.textContent = dict[k];
       });
-      renderAdminOrders();
+      document.getElementById("adminLangBtn").textContent = adminLang === "MM" ? "MM / EN" : "EN / MM";
+      renderOrders();
     }
 
-    function getReceiptSrc(order) {
-      return order?.screenshot || order?.receiptImage || order?.receipt || order?.screenshotDataUrl || "";
+    function toggleAdminLang() {
+      applyAdminLang(adminLang === "MM" ? "EN" : "MM");
     }
 
-    function openReceiptModal(orderId, payMethod, src) {
+    async function fbGet(path) {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json?nocache=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("GET failed");
+      return res.json();
+    }
+
+    async function fbPut(path, data) {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("PUT failed");
+      return res.json();
+    }
+
+    async function fbPatch(path, data) {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("PATCH failed");
+      return res.json();
+    }
+
+    async function fbDelete(path) {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, { method: "DELETE" });
+      if (!res.ok) throw new Error("DELETE failed");
+      return res.json();
+    }
+
+    function switchTab(tab) {
+      ["orders", "done", "noti", "giveaway", "users"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+        document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    function getOrderReceiptSrc(o) {
+      return o?.screenshot || o?.receiptImage || o?.receipt || o?.screenshotDataUrl || "";
+    }
+
+    function openAdminReceiptModal(orderId, payMethod, src) {
       if (!src) return;
-      document.getElementById("receiptViewerTitle").textContent = `${payMethod || "Payment"} Receipt · #${orderId || ""}`;
-      document.getElementById("receiptViewerImg").src = src;
-      document.getElementById("receiptViewerModal").classList.add("open");
+      const modal = document.getElementById("adminReceiptModal");
+      const img = document.getElementById("adminReceiptModalImg");
+      const title = document.getElementById("adminReceiptModalTitle");
+      if (!modal || !img) return;
+      if (title) title.textContent = `${payMethod || "Payment"} Receipt · #${orderId || ""}`;
+      img.src = src;
+      modal.classList.add("open");
     }
 
-    function closeReceiptModal() {
-      document.getElementById("receiptViewerModal").classList.remove("open");
-      document.getElementById("receiptViewerImg").src = "";
+    function closeAdminReceiptModal() {
+      const modal = document.getElementById("adminReceiptModal");
+      const img = document.getElementById("adminReceiptModalImg");
+      if (modal) modal.classList.remove("open");
+      if (img) img.src = "";
     }
 
-    function updateStats() {
-      const pending = allAdminOrders.filter(o => String(o.status || "Pending").toLowerCase() === "pending").length;
-      const confirmedList = allAdminOrders.filter(o => String(o.status || "").toLowerCase() === "confirmed");
-      const rejected = allAdminOrders.filter(o => String(o.status || "").toLowerCase() === "rejected").length;
-      const revenue = confirmedList.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-
-      document.getElementById("statPending").textContent = pending;
-      document.getElementById("statConfirmed").textContent = confirmedList.length;
-      document.getElementById("statRejected").textContent = rejected;
-      document.getElementById("statRevenue").textContent = formatMmk(revenue);
+    function renderReceiptBlock(o) {
+      const src = getOrderReceiptSrc(o);
+      const pay = o?.pay || "KBZPay";
+      if (!src) {
+        return `<div class="receipt-box" style="color:var(--red); font-size:12px;">⚠️ ${pay} ပြေစာပုံ မပါရှိပါ</div>`;
+      }
+      return `
+        <div class="receipt-box">
+          <div style="font-size:12px; color:var(--teal); font-weight:800;">
+            🧾 ${pay} ပြေစာ (နှိပ်၍ ကြီးကြည့်ပါ)
+          </div>
+          <img
+            src="${src}"
+            alt="${pay} Receipt"
+            class="receipt-thumb"
+            onclick='openAdminReceiptModal(${JSON.stringify(String(o.id || ""))}, ${JSON.stringify(String(pay))}, this.src)'
+          />
+        </div>
+      `;
     }
 
-    function renderAdminOrders() {
-      const box = document.getElementById("ordersListContainer");
-      if (!box) return;
+    async function setOrderStatus(orderId, newStatus) {
+      const o = ordersMap[orderId];
+      if (!o) return;
+      const reasonEl = document.getElementById("rejectReason_" + orderId);
+      const reason = reasonEl ? reasonEl.value.trim() : "";
+      const nowTs = Date.now();
+      const updated = {
+        ...o,
+        status: newStatus,
+        rejectReason: newStatus === "Rejected" ? reason : "",
+        updatedAt: nowTs
+      };
+      ordersMap[orderId] = updated;
+      renderOrders();
+      try {
+        await fbPatch(`/orders/${encodeURIComponent(orderId)}`, {
+          status: newStatus,
+          rejectReason: newStatus === "Rejected" ? reason : "",
+          updatedAt: nowTs
+        });
+        showToast(newStatus === "Confirmed" ? "Order Confirmed!" : `Order ${newStatus}`);
+      } catch (e) {
+        showToast("Sync error");
+      }
+    }
 
-      const list = allAdminOrders.filter(o => {
-        if (currentOrderFilter === "ALL") return true;
-        return String(o.status || "Pending").toLowerCase() === currentOrderFilter.toLowerCase();
+    function renderOrders() {
+      const pendingBox = document.getElementById("pendingOrdersBox");
+      const doneBox = document.getElementById("doneOrdersBox");
+      if (!pendingBox || !doneBox) return;
+
+      const dict = ADMIN_TEXT[adminLang] || ADMIN_TEXT.MM;
+      const entries = Object.entries(ordersMap || {})
+        .map(([k, v]) => ({ id: v?.id || k, ...v }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const pendingList = entries.filter(o => String(o.status || "Pending").toLowerCase() === "pending");
+      const doneList = entries.filter(o => String(o.status || "Pending").toLowerCase() !== "pending");
+      const confirmedList = entries.filter(o => String(o.status || "").toLowerCase() === "confirmed");
+
+      let totalCost = 0;
+      let totalProfit = 0;
+      confirmedList.forEach(o => {
+        const cp = getOrderCostAndProfit(o);
+        totalCost += cp.totalCost;
+        totalProfit += cp.profit;
       });
 
+      document.getElementById("kpiPendingCount").textContent = pendingList.length;
+      document.getElementById("kpiConfirmedCount").textContent = confirmedList.length;
+      document.getElementById("kpiTotalCost").textContent = formatMmk(totalCost);
+      document.getElementById("kpiTotalProfit").textContent = formatMmk(totalProfit);
+
+      if (!pendingList.length) {
+        pendingBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Pending Order မရှိပါ။" : "No pending orders."}</div>`;
+      } else {
+        pendingBox.innerHTML = pendingList.map(o => {
+          const cp = getOrderCostAndProfit(o);
+          const payStr = String(o.pay || "KBZPay");
+          const isWave = payStr.toLowerCase().includes("wave");
+          return `
+            <div class="item-row">
+              <div class="item-top">
+                <div>
+                  <strong>#${o.id}</strong> · <strong>${o.game || "MLBB"}</strong> (${o.server || "-"})
+                  <span class="pay-badge ${isWave ? "wave" : ""}">${payStr}</span>
+                </div>
+                <span class="badge b-pending">${o.status || "Pending"}</span>
+              </div>
+              <div style="font-size:13px;">x${o.qty || 1} <strong>${o.pkg || "-"}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
+              <div class="muted-sm" style="margin-top:4px;">Buyer: ${o.buyer || "Guest"} · ID: ${o.acct || "-"} · IGN: ${o.ign || "-"}</div>
+              <div class="muted-sm" style="margin-top:2px;">${o.time || ""}</div>
+              <div class="finance-line">
+                <span>${dict.sellPrice}: <span class="gold">${formatMmk(o.total)}</span></span>
+                <span>${dict.costPrice}: <span class="teal">${formatMmk(cp.totalCost)}</span></span>
+                <span>${dict.profitAmt}: <span class="green">${formatMmk(cp.profit)}</span></span>
+              </div>
+              ${renderReceiptBlock(o)}
+              <input type="text" id="rejectReason_${o.id}" class="mini-note-inp" placeholder="Reject reason (optional)" value="${o.rejectReason || ""}" />
+              <div class="actions-row">
+                <button type="button" class="btn btn-ok" onclick="setOrderStatus('${o.id}', 'Confirmed')">✓ Confirm</button>
+                <button type="button" class="btn btn-del" onclick="setOrderStatus('${o.id}', 'Rejected')">✕ Reject</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (!doneList.length) {
+        doneBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "ပြီးစီးပြီးသော Order မှတ်တမ်း မရှိသေးပါ။" : "No completed order history yet."}</div>`;
+      } else {
+        doneBox.innerHTML = doneList.map(o => {
+          const st = String(o.status || "Confirmed");
+          const low = st.toLowerCase();
+          const bClass = low === "confirmed" ? "b-confirmed" : "b-rejected";
+          const cp = getOrderCostAndProfit(o);
+          const payStr = String(o.pay || "KBZPay");
+          const isWave = payStr.toLowerCase().includes("wave");
+          return `
+            <div class="item-row">
+              <div class="item-top">
+                <div>
+                  <strong>#${o.id}</strong> · <strong>${o.game || "MLBB"}</strong> (${o.server || "-"})
+                  <span class="pay-badge ${isWave ? "wave" : ""}">${payStr}</span>
+                </div>
+                <span class="badge ${bClass}">${st}</span>
+              </div>
+              <div style="font-size:13px;">x${o.qty || 1} <strong>${o.pkg || "-"}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
+              <div class="muted-sm" style="margin-top:4px;">Buyer: ${o.buyer || "Guest"} · ID: ${o.acct || "-"} · IGN: ${o.ign || "-"}</div>
+              <div class="muted-sm" style="margin-top:2px;">${o.time || ""}</div>
+              ${o.rejectReason ? `<div style="font-size:12px; color:var(--red); margin-top:4px;">Reason: ${o.rejectReason}</div>` : ""}
+              <div class="finance-line">
+                <span>${dict.sellPrice}: <span class="gold">${formatMmk(o.total)}</span></span>
+                <span>${dict.costPrice}: <span class="teal">${formatMmk(cp.totalCost)}</span></span>
+                <span>${dict.profitAmt}: <span class="green">${formatMmk(cp.profit)}</span></span>
+              </div>
+              ${renderReceiptBlock(o)}
+              <div class="actions-row">
+                <button type="button" class="btn btn-warn" onclick="setOrderStatus('${o.id}', 'Pending')">↺ Move to Pending</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function readFileAsDataUrl(file, cb) {
+      const reader = new FileReader();
+      reader.onload = ev => cb(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function onNewsFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      readFileAsDataUrl(file, dataUrl => {
+        newsImageDraft = dataUrl;
+        const img = document.getElementById("newsAdminPreview");
+        img.src = dataUrl;
+        img.classList.remove("hidden");
+      });
+    }
+
+    function onNewsUrlInput() {
+      const url = document.getElementById("newsImgUrlInput").value.trim();
+      if (url) {
+        newsImageDraft = url;
+        const img = document.getElementById("newsAdminPreview");
+        img.src = url;
+        img.classList.remove("hidden");
+      } else if (!document.getElementById("newsImgFileInput").value) {
+        newsImageDraft = "";
+        document.getElementById("newsAdminPreview").classList.add("hidden");
+      }
+    }
+
+    function onGwFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      readFileAsDataUrl(file, dataUrl => {
+        gwImageDraft = dataUrl;
+        const img = document.getElementById("gwAdminPreview");
+        img.src = dataUrl;
+        img.classList.remove("hidden");
+      });
+    }
+
+    function onGwUrlInput() {
+      const url = document.getElementById("gwImgUrlInput").value.trim();
+      if (url) {
+        gwImageDraft = url;
+        const img = document.getElementById("gwAdminPreview");
+        img.src = url;
+        img.classList.remove("hidden");
+      } else if (!document.getElementById("gwImgFileInput").value) {
+        gwImageDraft = "";
+        document.getElementById("gwAdminPreview").classList.add("hidden");
+      }
+    }
+
+    function renderAnnouncementForm() {
+      if (!announcementObj) return;
+      const tEl = document.getElementById("annTickerInput");
+      const nTitleEl = document.getElementById("annNoticeTitleInput");
+      const nBodyEl = document.getElementById("annNoticeBodyInput");
+      if (tEl && !tEl.value && announcementObj.ticker) tEl.value = announcementObj.ticker;
+      if (nTitleEl && !nTitleEl.value && announcementObj.noticeTitle) nTitleEl.value = announcementObj.noticeTitle;
+      if (nBodyEl && !nBodyEl.value && announcementObj.noticeBody) nBodyEl.value = announcementObj.noticeBody;
+    }
+
+    async function saveAnnouncementAndPushNoti() {
+      const ticker = document.getElementById("annTickerInput").value.trim();
+      const noticeTitle = document.getElementById("annNoticeTitleInput").value.trim();
+      const noticeBody = document.getElementById("annNoticeBodyInput").value.trim();
+      const nowTs = Date.now();
+      announcementObj = {
+        ticker,
+        noticeTitle,
+        noticeBody,
+        notiSeq: (announcementObj?.notiSeq || 0) + 1,
+        updatedAt: nowTs
+      };
+      await fbPut("/announcements", announcementObj);
+      showToast(adminLang === "MM" ? "Ticker နှင့် Notice ပို့ပြီးပါပြီ!" : "Ticker & Notice pushed!");
+    }
+
+    async function addInboxNotice() {
+      const title = document.getElementById("inboxTitleInput").value.trim();
+      const tag = document.getElementById("inboxTagInput").value.trim() || "New";
+      const body = document.getElementById("inboxBodyInput").value.trim();
+      if (!title || !body) {
+        showToast(adminLang === "MM" ? "Title နှင့် Message ဖြည့်ပါ" : "Enter Title and Message");
+        return;
+      }
+      const id = "INB_" + Date.now();
+      const item = { title, tag, body, createdAt: Date.now() };
+      inboxMap[id] = item;
+      await fbPut(`/inboxNotices/${id}`, item);
+      document.getElementById("inboxTitleInput").value = "";
+      document.getElementById("inboxBodyInput").value = "";
+      renderInboxList();
+      showToast(adminLang === "MM" ? "Inbox Notice တင်ပြီးပါပြီ!" : "Inbox Notice published!");
+    }
+
+    async function deleteInboxNotice(id) {
+      delete inboxMap[id];
+      await fbDelete(`/inboxNotices/${id}`);
+      renderInboxList();
+      showToast("Deleted");
+    }
+
+    function renderInboxList() {
+      const box = document.getElementById("inboxItemsList");
+      if (!box) return;
+      const list = Object.entries(inboxMap || {}).sort((a, b) => (b[1]?.createdAt || 0) - (a[1]?.createdAt || 0));
       if (!list.length) {
-        box.innerHTML = `<div class="panel-box" style="text-align:center; color:var(--muted);">Order မရှိသေးပါ။</div>`;
+        box.innerHTML = `<div class="muted-sm">No inbox notices yet.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(([id, n]) => `
+        <div class="item-row">
+          <div class="item-top">
+            <strong>${n.title} <span class="badge b-confirmed">${n.tag || "New"}</span></strong>
+            <button type="button" class="btn btn-del" onclick="deleteInboxNotice('${id}')">Delete</button>
+          </div>
+          <div class="muted-sm">${n.body}</div>
+        </div>
+      `).join("");
+    }
+
+    async function addGameNewsItem() {
+      const imageUrl = newsImageDraft || document.getElementById("newsImgUrlInput").value.trim();
+      const badge = document.getElementById("newsBadgeInput").value.trim() || "UPDATE";
+      const targetGame = document.getElementById("newsTargetGameInput").value;
+      const title = document.getElementById("newsTitleInput").value.trim();
+      const desc = document.getElementById("newsDescInput").value.trim();
+
+      if (!imageUrl && !title && !desc) {
+        showToast(adminLang === "MM" ? "Update ပုံ သို့မဟုတ် စာသား ထည့်ပါ" : "Add an image or text");
         return;
       }
 
-      box.innerHTML = list.map(o => {
-        const st = String(o.status || "Pending");
-        const low = st.toLowerCase();
-        const badgeClass = low === "confirmed" ? "st-confirmed" : (low === "rejected" ? "st-rejected" : "st-pending");
-        const payMethod = String(o.pay || "KBZPay");
-        const isWave = payMethod.toLowerCase().includes("wave");
-        const receiptSrc = getReceiptSrc(o);
-        const reason = o.rejectReason || o.reason || "";
+      const id = "NEWS_" + Date.now();
+      const item = {
+        imageUrl,
+        badge,
+        targetGame,
+        title,
+        desc,
+        mm: { title, desc },
+        en: { title, desc },
+        createdAt: Date.now()
+      };
+      gameNewsMap[id] = item;
+      await fbPut(`/gameNews/${id}`, item);
 
-        const receiptHtml = receiptSrc
-          ? `
-            <div class="receipt-box">
-              <div style="font-size:12px; color:var(--teal); font-weight:800;">
-                🧾 ${escapeHtml(payMethod)} ပြေစာ (နှိပ်၍ အကြီးကြည့်ပါ)
-              </div>
-              <img
-                src="${receiptSrc}"
-                alt="${escapeHtml(payMethod)} Receipt"
-                class="receipt-thumb"
-                onclick='openReceiptModal(${JSON.stringify(String(o.id || ""))}, ${JSON.stringify(payMethod)}, this.src)'
-              />
-            </div>
-          `
-          : `
-            <div class="receipt-box" style="color:var(--red); font-size:12px;">
-              ⚠️ ${escapeHtml(payMethod)} ပြေစာပုံ မပါရှိပါ
-            </div>
-          `;
+      newsImageDraft = "";
+      document.getElementById("newsImgFileInput").value = "";
+      document.getElementById("newsImgUrlInput").value = "";
+      document.getElementById("newsAdminPreview").classList.add("hidden");
+      document.getElementById("newsTitleInput").value = "";
+      document.getElementById("newsDescInput").value = "";
+      renderGameNewsList();
+      showToast(adminLang === "MM" ? "Game Update News ထည့်ပြီးပါပြီ!" : "Game Update added!");
+    }
 
+    async function deleteGameNewsItem(id) {
+      delete gameNewsMap[id];
+      await fbDelete(`/gameNews/${id}`);
+      renderGameNewsList();
+      showToast("Deleted");
+    }
+
+    function renderGameNewsList() {
+      const box = document.getElementById("gameNewsItemsList");
+      if (!box) return;
+      const list = Object.entries(gameNewsMap || {}).sort((a, b) => (b[1]?.createdAt || 0) - (a[1]?.createdAt || 0));
+      if (!list.length) {
+        box.innerHTML = `<div class="muted-sm">No custom game news yet.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(([id, g]) => `
+        <div class="item-row">
+          <div class="item-top">
+            <strong>${g.badge || "UPDATE"} · ${g.title || "(Image Update)"}</strong>
+            <button type="button" class="btn btn-del" onclick="deleteGameNewsItem('${id}')">Delete</button>
+          </div>
+          ${g.imageUrl ? `<img src="${g.imageUrl}" class="thumb-preview" alt="News" />` : ""}
+          ${g.desc ? `<div class="muted-sm" style="margin-top:6px;">${g.desc}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderGiveaways() {
+      const box = document.getElementById("giveawayListBox");
+      if (!box) return;
+      const now = Date.now();
+      const list = Object.entries(giveawaysMap || {}).sort((a, b) => (b[1]?.createdAt || 0) - (a[1]?.createdAt || 0));
+      if (!list.length) {
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Giveaway မရှိသေးပါ။" : "No giveaways yet."}</div>`;
+        return;
+      }
+      box.innerHTML = list.map(([id, gw]) => {
+        const endTs = gw.endDate ? new Date(gw.endDate).getTime() : 0;
+        const isEnded = endTs && now > endTs;
         return `
-          <div class="order-card">
-            <div class="order-top">
-              <div>
-                <strong>#${escapeHtml(o.id)}</strong> · <strong>${escapeHtml(o.game)}</strong> (${escapeHtml(o.server || "-")})
-                <span class="pay-chip ${isWave ? "wave" : ""}">${escapeHtml(payMethod)}</span>
-              </div>
-              <span class="badge ${badgeClass}">${escapeHtml(st)}</span>
+          <div class="item-row">
+            <div class="item-top">
+              <strong>${gw.title}</strong>
+              <span class="badge ${isEnded ? "b-rejected" : "b-confirmed"}">${isEnded ? "Ended" : "Active"}</span>
             </div>
-
-            <div style="font-size:13.5px; margin-top:8px;">
-              <strong>x${escapeHtml(o.qty || 1)} ${escapeHtml(o.pkg || "-")}</strong> ·
-              <span style="color:var(--gold); font-weight:900;">${formatMmk(o.total)}</span>
-            </div>
-
-            <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">
-              Buyer: <strong style="color:var(--text);">${escapeHtml(o.buyer || "Guest")}</strong> ·
-              ID: <strong style="color:var(--text);">${escapeHtml(o.acct || "-")}</strong> ·
-              IGN: <strong style="color:var(--text);">${escapeHtml(o.ign || "-")}</strong>
-            </div>
-
-            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">
-              Time: ${escapeHtml(o.time || "-")}
-            </div>
-
-            ${reason ? `<div style="font-size:12px; color:var(--red); margin-top:6px;">Reject Reason: ${escapeHtml(reason)}</div>` : ""}
-
-            ${receiptHtml}
-
+            ${gw.imageUrl ? `<img src="${gw.imageUrl}" class="thumb-preview" alt="Giveaway" />` : ""}
+            <div class="muted-sm" style="margin-top:6px;">${gw.subtitle || ""}</div>
+            <div class="muted-sm" style="margin-top:4px;">Start: ${gw.startDate || "-"} | End: ${gw.endDate || "-"}</div>
             <div class="actions-row">
-              <button type="button" class="btn btn-green" onclick="updateOrderStatus('${escapeHtml(o.id)}', 'Confirmed')">✓ Confirm</button>
-              <button type="button" class="btn btn-red" onclick="promptRejectOrder('${escapeHtml(o.id)}')">✕ Reject</button>
-              <button type="button" class="btn btn-ghost" onclick="deleteOrderItem('${escapeHtml(o.id)}')">🗑 Delete</button>
+              <button type="button" class="btn btn-del" onclick="deleteGiveaway('${id}')">Delete</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    async function loadOrdersFromFirebase() {
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}/orders.json`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || typeof data !== "object") {
-          allAdminOrders = [];
-        } else {
-          allAdminOrders = Object.entries(data)
-            .map(([k, v]) => ({ id: v?.id || k, ...v }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        }
-        updateStats();
-        renderAdminOrders();
-      } catch (e) {
-        console.error("Failed to load orders:", e);
-      }
-    }
-
-    async function updateOrderStatus(orderId, status, rejectReason = "") {
-      if (!orderId) return;
-      const payload = {
-        status,
-        rejectReason: status === "Rejected" ? rejectReason : "",
-        updatedAt: Date.now()
-      };
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}/orders/${encodeURIComponent(orderId)}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) {
-          showToast(`#${orderId} -> ${status}`);
-          await loadOrdersFromFirebase();
-        }
-      } catch (e) {
-        showToast("Update failed");
-      }
-    }
-
-    function promptRejectOrder(orderId) {
-      const reason = prompt("Reject လုပ်ရသည့် အကြောင်းအရင်း ရေးပါ (ဥပမာ - ပြေစာ မကိုက်ညီပါ):");
-      if (reason === null) return;
-      updateOrderStatus(orderId, "Rejected", reason.trim() || "Payment verification failed");
-    }
-
-    async function deleteOrderItem(orderId) {
-      if (!orderId || !confirm(`#${orderId} ကို ဖျက်မှာ သေချာပါသလား?`)) return;
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}/orders/${encodeURIComponent(orderId)}.json`, {
-          method: "DELETE"
-        });
-        if (res.ok) {
-          showToast(`Deleted #${orderId}`);
-          await loadOrdersFromFirebase();
-        }
-      } catch (e) {
-        showToast("Delete failed");
-      }
-    }
-
-    async function publishNoticeItem() {
-      const type = document.getElementById("notiTypeSelect").value;
-      const title = document.getElementById("notiTitleInput").value.trim();
-      const message = document.getElementById("notiMsgInput").value.trim();
-      if (!title || !message) {
-        showToast("Title နှင့် Message ဖြည့်ပါ");
-        return;
-      }
-      const path = type === "maintenance" ? "maintenance" : "notifications";
-      const id = "N" + Date.now();
-      const item = { id, type, title, message, createdAt: Date.now() };
-      await fetch(`${FIREBASE_DB_URL}/${path}/${id}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(item)
-      });
-      document.getElementById("notiTitleInput").value = "";
-      document.getElementById("notiMsgInput").value = "";
-      showToast("Published!");
-      loadNoticesList();
-    }
-
-    async function loadNoticesList() {
-      const box = document.getElementById("noticesListContainer");
-      const [nRes, mRes] = await Promise.all([
-        fetch(`${FIREBASE_DB_URL}/notifications.json`).then(r => r.ok ? r.json() : null).catch(() => null),
-        fetch(`${FIREBASE_DB_URL}/maintenance.json`).then(r => r.ok ? r.json() : null).catch(() => null)
-      ]);
-      const items = [];
-      if (nRes && typeof nRes === "object") {
-        Object.entries(nRes).forEach(([k, v]) => items.push({ _path: "notifications", _k: k, ...v }));
-      }
-      if (mRes && typeof mRes === "object") {
-        Object.entries(mRes).forEach(([k, v]) => items.push({ _path: "maintenance", _k: k, ...v }));
-      }
-      items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      if (!items.length) {
-        box.innerHTML = `<div class="panel-box" style="color:var(--muted);">Notice မရှိသေးပါ။</div>`;
-        return;
-      }
-
-      box.innerHTML = items.map(it => `
-        <div class="order-card">
-          <div class="order-top">
-            <strong>${escapeHtml(it.title || "Notice")}</strong>
-            <button type="button" class="btn btn-red" onclick="deleteRemoteItem('${it._path}', '${it._k}', loadNoticesList)">Delete</button>
-          </div>
-          <div style="font-size:13px; margin-top:6px; white-space:pre-line;">${escapeHtml(it.message || "")}</div>
-        </div>
-      `).join("");
-    }
-
-    async function publishGiveawayItem() {
+    async function addGiveawaySeason() {
       const title = document.getElementById("gwTitleInput").value.trim();
-      const desc = document.getElementById("gwDescInput").value.trim();
-      if (!title || !desc) {
-        showToast("Title နှင့် Details ဖြည့်ပါ");
+      const subtitle = document.getElementById("gwSubtitleInput").value.trim();
+      const rules = document.getElementById("gwRulesInput").value.trim();
+      const startDate = document.getElementById("gwStartDateInput").value;
+      const endDate = document.getElementById("gwEndDateInput").value;
+      const imageUrl = gwImageDraft || document.getElementById("gwImgUrlInput").value.trim();
+
+      if (!title && !imageUrl) {
+        showToast(adminLang === "MM" ? "Giveaway Title သို့မဟုတ် ပုံ ထည့်ပါ" : "Enter Giveaway Title or image");
         return;
       }
-      const id = "GW" + Date.now();
-      const item = { id, title, desc, createdAt: Date.now() };
-      await fetch(`${FIREBASE_DB_URL}/giveaways/${id}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(item)
-      });
+
+      const nowTs = Date.now();
+      const id = "GW_" + nowTs;
+      const item = {
+        title: title || "Giveaway",
+        subtitle,
+        rules,
+        detail: rules,
+        startDate,
+        endDate,
+        imageUrl,
+        status: "Active",
+        published: true,
+        createdAt: nowTs,
+        updatedAt: nowTs
+      };
+      giveawaysMap[id] = item;
+      await fbPut(`/giveaways/${id}`, item);
+
+      gwImageDraft = "";
+      document.getElementById("gwImgFileInput").value = "";
+      document.getElementById("gwImgUrlInput").value = "";
+      document.getElementById("gwAdminPreview").classList.add("hidden");
       document.getElementById("gwTitleInput").value = "";
-      document.getElementById("gwDescInput").value = "";
-      showToast("Giveaway Published!");
-      loadGiveawaysList();
+      document.getElementById("gwSubtitleInput").value = "";
+      document.getElementById("gwRulesInput").value = "";
+      document.getElementById("gwStartDateInput").value = "";
+      document.getElementById("gwEndDateInput").value = "";
+      renderGiveaways();
+      showToast(adminLang === "MM" ? "Giveaway သိမ်းပြီးပါပြီ!" : "Giveaway saved!");
     }
 
-    async function loadGiveawaysList() {
-      const box = document.getElementById("giveawaysListContainer");
-      const res = await fetch(`${FIREBASE_DB_URL}/giveaways.json`).then(r => r.ok ? r.json() : null).catch(() => null);
-      const items = [];
-      if (res && typeof res === "object") {
-        Object.entries(res).forEach(([k, v]) => items.push({ _path: "giveaways", _k: k, ...v }));
-      }
-      items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    async function deleteGiveaway(id) {
+      delete giveawaysMap[id];
+      await fbDelete(`/giveaways/${id}`);
+      renderGiveaways();
+      showToast("Deleted");
+    }
 
-      if (!items.length) {
-        box.innerHTML = `<div class="panel-box" style="color:var(--muted);">Giveaway မရှိသေးပါ။</div>`;
+    function renderUsersAndBan() {
+      const box = document.getElementById("usersListBox");
+      if (!box) return;
+      const users = Object.values(usersMap || {}).filter(Boolean);
+      if (!users.length) {
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Registered User မရှိသေးပါ။" : "No registered users."}</div>`;
         return;
       }
-
-      box.innerHTML = items.map(it => `
-        <div class="order-card">
-          <div class="order-top">
-            <strong>🎁 ${escapeHtml(it.title || "Giveaway")}</strong>
-            <button type="button" class="btn btn-red" onclick="deleteRemoteItem('${it._path}', '${it._k}', loadGiveawaysList)">Delete</button>
+      box.innerHTML = users.map(u => {
+        const key = phoneKey(u.phone);
+        const isBanned = !!(bannedMap && bannedMap[key]);
+        return `
+          <div class="item-row">
+            <div class="item-top">
+              <strong>${u.name || "Player"} (${u.phone || "-"})</strong>
+              <span class="badge ${isBanned ? "b-rejected" : "b-confirmed"}">${isBanned ? "Banned" : "Active"}</span>
+            </div>
+            <div class="actions-row">
+              ${isBanned
+                ? `<button type="button" class="btn btn-ok" onclick="unbanKey('${key}')">Unban</button>`
+                : `<button type="button" class="btn btn-del" onclick="banKey('${key}', '${u.phone}')">Ban</button>`
+              }
+            </div>
           </div>
-          <div style="font-size:13px; margin-top:6px; white-space:pre-line;">${escapeHtml(it.desc || "")}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    async function deleteRemoteItem(path, key, cb) {
-      await fetch(`${FIREBASE_DB_URL}/${path}/${encodeURIComponent(key)}.json`, { method: "DELETE" });
-      showToast("Deleted");
-      if (typeof cb === "function") cb();
+    async function banKey(key, phone) {
+      if (!key) return;
+      bannedMap[key] = { phone: phone || key, bannedAt: Date.now() };
+      await fbPut(`/bannedUsers/${key}`, bannedMap[key]);
+      renderUsersAndBan();
+      showToast("Banned");
     }
 
-    function loadAllAdminData() {
-      loadOrdersFromFirebase();
+    async function unbanKey(key) {
+      if (!key) return;
+      delete bannedMap[key];
+      await fbDelete(`/bannedUsers/${key}`);
+      renderUsersAndBan();
+      showToast("Unbanned");
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      loadOrdersFromFirebase();
-      setInterval(loadOrdersFromFirebase, 4000);
-    });
+    async function banPhoneManual() {
+      const norm = normalizePhone(document.getElementById("banPhoneInput").value.trim());
+      const key = phoneKey(norm);
+      if (!key) {
+        showToast(adminLang === "MM" ? "ဖုန်းနံပါတ်မှန် ရိုက်ပါ" : "Enter valid phone");
+        return;
+      }
+      await banKey(key, norm);
+      document.getElementById("banPhoneInput").value = "";
+    }
+
+    async function syncAdminData() {
+      const activeEl = document.activeElement;
+      const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+      if (isTyping) return;
+
+      try {
+        const [ord, usr, ban, ann, inb, gw, news] = await Promise.all([
+          fbGet("/orders"),
+          fbGet("/users"),
+          fbGet("/bannedUsers"),
+          fbGet("/announcements"),
+          fbGet("/inboxNotices"),
+          fbGet("/giveaways"),
+          fbGet("/gameNews")
+        ]);
+
+        if (ord && typeof ord === "object") {
+          ordersMap = ord;
+        } else if (ord === null) {
+          ordersMap = {};
+        }
+
+        if (usr && typeof usr === "object") usersMap = usr;
+        if (ban && typeof ban === "object") bannedMap = ban;
+        if (ann && typeof ann === "object") announcementObj = ann;
+        if (inb && typeof inb === "object") inboxMap = inb;
+        if (gw && typeof gw === "object") giveawaysMap = gw;
+        if (news && typeof news === "object") gameNewsMap = news;
+
+        renderOrders();
+        renderAnnouncementForm();
+        renderInboxList();
+        renderGameNewsList();
+        renderGiveaways();
+        renderUsersAndBan();
+      } catch (e) {}
+    }
+
+    function startAdminStream() {
+      try {
+        if (typeof FIREBASE_DB_URL === "undefined" || !FIREBASE_DB_URL) return;
+        const es = new EventSource(`${FIREBASE_DB_URL}/.json`);
+        es.addEventListener("put", () => syncAdminData());
+        es.addEventListener("patch", () => syncAdminData());
+      } catch (e) {}
+    }
+
+    applyAdminLang(adminLang);
+    loadSheetCostLookup();
+    syncAdminData();
+    startAdminStream();
+    setInterval(syncAdminData, 2000);
+    setInterval(renderGiveaways, 10000);
   </script>
 </body>
 </html>
