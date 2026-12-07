@@ -786,8 +786,7 @@
       `;
     }
 
-
-        function renderOrders() {
+    function renderOrders() {
       const pendingBox = document.getElementById("pendingOrdersBox");
       const doneBox = document.getElementById("doneOrdersBox");
 
@@ -806,16 +805,20 @@
       const pendingList = allList.filter(o => (o.status || "Pending") === "Pending");
       const doneList = allList.filter(o => (o.status || "Pending") !== "Pending");
 
-      if (!pendingList.length) {
-        pendingBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Pending Order မရှိပါ။" : "No pending orders."}</div>`;
-      } else {
-        pendingBox.innerHTML = pendingList.map(o => renderOrderCardHtml(o, true)).join("");
+      if (pendingBox) {
+        if (!pendingList.length) {
+          pendingBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Pending Order မရှိပါ။" : "No pending orders."}</div>`;
+        } else {
+          pendingBox.innerHTML = pendingList.map(o => renderOrderCardHtml(o, true)).join("");
+        }
       }
 
-      if (!doneList.length) {
-        doneBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "ပြီးစီးပြီးသား Order History မရှိသေးပါ။" : "No completed order history yet."}</div>`;
-      } else {
-        doneBox.innerHTML = doneList.map(o => renderOrderCardHtml(o, false)).join("");
+      if (doneBox) {
+        if (!doneList.length) {
+          doneBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "ပြီးစီးပြီးသား Order History မရှိသေးပါ။" : "No completed order history yet."}</div>`;
+        } else {
+          doneBox.innerHTML = doneList.map(o => renderOrderCardHtml(o, false)).join("");
+        }
       }
 
       if (focusedId) {
@@ -825,11 +828,10 @@
           restoredEl.focus();
         }
       }
-        }
-    
+    }
 
-            async function setOrderStatus(orderId, status) {
-      if (!ordersMap[orderId]) return;
+    async function setOrderStatus(orderId, status) {
+      if (!ordersMap || !ordersMap[orderId]) return;
       const updatedAt = Date.now();
       const reasonEl = document.getElementById("rejReason_" + orderId);
       const rejectReason = status === "Rejected"
@@ -846,7 +848,9 @@
       try {
         await fbPatch(`/orders/${orderId}`, { status, rejectReason, updatedAt });
       } catch (e) {}
-            }
+    }
+    
+        
     
 
     async function deleteOrderRecord(orderId) {
