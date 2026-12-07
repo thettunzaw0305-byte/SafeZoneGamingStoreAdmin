@@ -7,82 +7,77 @@
   <style>
     :root {
       --bg: #0f091a;
-      --card: #1d1230;
-      --card-2: #271840;
-      --input-bg: #120a21;
-      --line: rgba(192, 132, 252, 0.22);
+      --card: #1a112b;
+      --card-2: #24183b;
+      --text: #f8fafc;
+      --muted: #a79ec2;
+      --line: rgba(168, 85, 247, 0.25);
       --purple: #9333ea;
-      --purple-bright: #a855f7;
-      --purple-soft: rgba(168, 85, 247, 0.16);
-      --gold: #facc15;
-      --teal: #2dd4bf;
+      --purple-bright: #c084fc;
       --green: #22c55e;
       --red: #f43f5e;
-      --text: #f8fafc;
-      --muted: #b7a9cc;
+      --gold: #facc15;
+      --teal: #2dd4bf;
+      --input-bg: #120b20;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: linear-gradient(180deg, #130b24 0%, var(--bg) 100%);
+      background: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding-bottom: 52px;
+      padding-bottom: 60px;
     }
 
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(18, 10, 33, 0.94);
+      background: rgba(18, 11, 32, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 14px 16px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .brand { font-size: 16px; font-weight: 900; color: var(--text); }
-    .brand span { color: var(--gold); }
+    .brand { font-size: 16px; font-weight: 800; }
+    .brand span { color: var(--purple-bright); }
 
     .top-right { display: flex; align-items: center; gap: 8px; }
 
     .lang-btn {
       background: var(--card-2);
-      border: 1px solid var(--purple-bright);
+      border: 1px solid var(--line);
       color: var(--text);
-      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 11px;
+      padding: 5px 11px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
     }
 
     .live-pill {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
       background: rgba(34, 197, 94, 0.16);
       color: var(--green);
       border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
     }
 
-    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 16px; }
 
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .kpi-box {
@@ -92,31 +87,47 @@
       padding: 12px;
     }
 
-    .kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 17px; font-weight: 900; margin-top: 4px; }
+    .kpi-lbl { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 4px; }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
 
     .tab-btn {
-      padding: 9px 4px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
       background: var(--card);
+      border: 1px solid var(--line);
       color: var(--muted);
-      font-size: 11.5px;
-      font-weight: 800;
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
-      background: var(--purple-soft);
+      background: rgba(147, 51, 234, 0.22);
       border-color: var(--purple-bright);
       color: var(--text);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar .inp {
+      flex: 1;
+      min-width: 190px;
+      margin-bottom: 0;
+    }
+
+    .filter-bar .sel {
+      width: auto;
+      min-width: 130px;
+      margin-bottom: 0;
     }
 
     .card {
@@ -124,12 +135,12 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    .card-title { font-size: 14px; font-weight: 800; color: var(--purple-bright); margin-bottom: 10px; }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
 
-    .lbl { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
 
     .inp, .ta, .sel {
       width: 100%;
@@ -138,47 +149,36 @@
       border-radius: 11px;
       padding: 10px 12px;
       color: var(--text);
-      font-size: 13.5px;
+      font-size: 13px;
       margin-bottom: 10px;
       outline: none;
     }
 
-    .inp:focus, .ta:focus, .sel:focus { border-color: var(--purple-bright); }
-
     .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1fr 140px;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .filter-bar .inp,
-    .filter-bar .sel {
-      margin-bottom: 0;
-    }
 
     .btn {
       border: none;
-      border-radius: 11px;
-      padding: 9px 13px;
+      border-radius: 10px;
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
 
     .btn-primary {
+      width: 100%;
+      padding: 11px;
+      border-radius: 999px;
       background: linear-gradient(135deg, var(--purple), #7e22ce);
       color: #fff;
-      width: 100%;
-      padding: 12px;
       font-size: 13.5px;
     }
 
-    .btn-ok { background: rgba(34, 197, 94, 0.18); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
-    .btn-warn { background: rgba(250, 204, 21, 0.18); color: var(--gold); border: 1px solid rgba(250, 204, 21, 0.35); }
-    .btn-del { background: rgba(244, 63, 94, 0.18); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .btn-ok { background: rgba(34, 197, 94, 0.2); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
+    .btn-no { background: rgba(244, 63, 94, 0.2); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.4); }
+    .btn-del { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .btn-warn { background: rgba(250, 204, 21, 0.18); color: var(--gold); border: 1px solid rgba(250, 204, 21, 0.4); }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
 
     .item-row {
       background: var(--card-2);
@@ -279,6 +279,7 @@
     .finance-line { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 12px; font-weight: 700; }
 
     .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
     .mini-note-inp {
       width: 100%;
       background: var(--input-bg);
@@ -290,6 +291,7 @@
       margin-top: 8px;
       outline: none;
     }
+
     .mini-note-inp:focus { border-color: var(--purple-bright); }
 
     .muted-sm { font-size: 12px; color: var(--muted); line-height: 1.5; }
@@ -570,7 +572,7 @@
   </div>
 
   <script>
-    const FIREBASE_DB_URL = "https://safezone-store-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwplPhKOfjxehQKJgE9mYW01qALRSlfnFZVrW3umar7_iQyjVRqFiYneIG8OL2HMZCC/exec";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7KisnEu-HMQwldWqd7iPPwBUTUX1B1Kl7VzsA4OpfLTmoJLWA7Uf1vw2gj-uNEW3B4En4wyiQ1nBW/pub?gid=0&single=true&output=csv";
     const ADMIN_PIN_CODE = "8526";
 
@@ -595,8 +597,8 @@
 
     const ADMIN_TEXT = {
       MM: {
-        pendingLbl: "Pending ကျန်ခုရေ",
-        confirmedLbl: "Confirm ပြီးခုရေ",
+        pendingLbl: "Pending လုပ်ရမည့်ခုရေ",
+        confirmedLbl: "Confirm လုပ်ပြီးခုရေ",
         costLbl: "စုစုပေါင်း အရင်း (Sheet)",
         profitLbl: "စုစုပေါင်း အမြတ် (Sheet)",
         customersLbl: "Customer အသုံးပြုသူ စုစုပေါင်း",
@@ -605,36 +607,36 @@
         tabNoti: "Noti/News",
         tabGiveaway: "Giveaway",
         tabUsers: "Users",
-        pendingListTitle: "Pending Orders (Confirm နှိပ်သည်နှင့် List ထဲမှ ချက်ချင်းထွက်သွားမည်)",
+        pendingListTitle: "Pending Orders (Confirm လုပ်သည်နှင့် ချက်ချင်းထွက်သွားမည်)",
         doneListTitle: "Confirmed & Rejected Order History",
         sec1Title: "၁။ Ticker နှင့် Service Notice (Noti ပို့ရန်)",
-        tickerLbl: "Home အပေါ် Ticker စာသား",
-        noticeTitleLbl: "Notice ခေါင်းစဉ်",
-        noticeBodyLbl: "Notice အကြောင်းအရာ",
-        savePushBtn: "သိမ်းပြီး Notification ပို့မည်",
-        sec2Title: "၂။ Inbox Notice များ",
-        titleLbl: "ခေါင်းစဉ်",
+        tickerLbl: "Home Top Ticker Text",
+        noticeTitleLbl: "Notice Title",
+        noticeBodyLbl: "Notice Body",
+        savePushBtn: "Save & Push Notification",
+        sec2Title: "၂။ Inbox Notice Items",
+        titleLbl: "Title",
         tagLbl: "Tag",
-        msgLbl: "စာသား",
-        pubInboxBtn: "Inbox Notice တင်မည်",
+        msgLbl: "Message",
+        pubInboxBtn: "Publish Inbox Notice",
         sec3Title: "၃။ Game Update News (ပုံကို ဦးစားပေး တင်ရန်)",
-        imgFileLbl: "ပုံဖိုင် ရွေးတင်ရန် (ဦးစားပေး)",
+        imgFileLbl: "Update Image File (ဦးစားပေး)",
         imgUrlLbl: "သို့မဟုတ် Image URL",
-        targetGameLbl: "နှိပ်လျှင် ဖွင့်မည့် ဂိမ်း",
-        headlineLbl: "ခေါင်းစဉ် (မထည့်လည်း ရသည်)",
-        descLbl: "အကျဉ်းချုပ် (မထည့်လည်း ရသည်)",
-        addSliderBtn: "Update Slider ထဲ ထည့်မည်",
-        gwCreateTitle: "Giveaway Schedule နှင့် Rules ထည့်ရန်",
-        gwImgFileLbl: "Giveaway ပုံဖိုင် ရွေးတင်ရန်",
+        targetGameLbl: "Target Game on Tap",
+        headlineLbl: "Headline (Optional)",
+        descLbl: "Description (Optional)",
+        addSliderBtn: "Add to Game Update Slider",
+        gwCreateTitle: "Create Scheduled Giveaway & Rules",
+        gwImgFileLbl: "Giveaway Image File",
         gwStartLbl: "Noti တက်မည့် / စတင်မည့် အချိန်",
         gwEndLbl: "ပြီးဆုံးမည့် အချိန် (End Giveaway)",
-        subtitleLbl: "ခေါင်းစဉ်ခွဲ",
-        gwRulesLbl: "Giveaway Rules (Customer ပုံနှိပ်လျှင် ပေါ်မည့် စည်းမျဉ်း)",
-        pubGwBtn: "Giveaway သိမ်းမည်",
-        pubGwListTitle: "တင်ထားသော Giveaway များ",
-        banCardTitle: "ဖုန်းနံပါတ် Ban / Unban လုပ်ရန်",
-        banBtn: "ဖုန်းနံပါတ် Ban မည်",
-        regUsersTitle: "မှတ်ပုံတင်ထားသော အကောင့်များ",
+        subtitleLbl: "Subtitle",
+        gwRulesLbl: "Giveaway Rules (Customer ပုံနှိပ်လျှင် ပေါ်မည့် စည်းမျဉ်းများ)",
+        pubGwBtn: "Save Giveaway",
+        pubGwListTitle: "Published Giveaways",
+        banCardTitle: "Ban / Unban Phone Number",
+        banBtn: "Ban Phone Number",
+        regUsersTitle: "Registered Users",
         sellPrice: "ရောင်းဈေး",
         costPrice: "အရင်း",
         profitAmt: "အမြတ်"
@@ -643,16 +645,16 @@
         pendingLbl: "Pending Orders",
         confirmedLbl: "Confirmed Orders",
         costLbl: "Total Cost (Sheet)",
-        profitLbl: "Net Profit (Sheet)",
-        customersLbl: "Total Active Customers",
+        profitLbl: "Total Profit (Sheet)",
+        customersLbl: "Total Customers",
         tabOrders: "Pending",
         tabDone: "Done",
         tabNoti: "Noti/News",
         tabGiveaway: "Giveaway",
         tabUsers: "Users",
-        pendingListTitle: "Pending Orders (Disappears from list immediately on Confirm)",
+        pendingListTitle: "Pending Orders (Moves to Done once Confirmed/Rejected)",
         doneListTitle: "Confirmed & Rejected Order History",
-        sec1Title: "1. Ticker & Service Notice (Push Noti to Customer)",
+        sec1Title: "1. Ticker & Service Notice",
         tickerLbl: "Home Top Ticker Text",
         noticeTitleLbl: "Notice Title",
         noticeBodyLbl: "Notice Body",
@@ -662,19 +664,19 @@
         tagLbl: "Tag",
         msgLbl: "Message",
         pubInboxBtn: "Publish Inbox Notice",
-        sec3Title: "3. Game Update News (Image-First)",
-        imgFileLbl: "Upload Image File (Priority)",
+        sec3Title: "3. Game Update News",
+        imgFileLbl: "Update Image File (Priority)",
         imgUrlLbl: "Or Image URL",
         targetGameLbl: "Target Game on Tap",
         headlineLbl: "Headline (Optional)",
         descLbl: "Description (Optional)",
-        addSliderBtn: "Add to Update Slider",
+        addSliderBtn: "Add to Game Update Slider",
         gwCreateTitle: "Create Scheduled Giveaway & Rules",
-        gwImgFileLbl: "Upload Giveaway Image",
+        gwImgFileLbl: "Giveaway Image File",
         gwStartLbl: "Start / Noti Time",
-        gwEndLbl: "End Time (End Giveaway)",
+        gwEndLbl: "End Time",
         subtitleLbl: "Subtitle",
-        gwRulesLbl: "Giveaway Rules (Shown when customer taps banner)",
+        gwRulesLbl: "Giveaway Rules",
         pubGwBtn: "Save Giveaway",
         pubGwListTitle: "Published Giveaways",
         banCardTitle: "Ban / Unban Phone Number",
@@ -686,7 +688,7 @@
       }
     };
 
-    let adminLang = localStorage.getItem("sz_admin_lang_v1") || "MM";
+    let adminLang = localStorage.getItem("sz_admin_lang_v1") || localStorage.getItem("sz_admin_lang") || "MM";
     let ordersMap = {};
     let usersMap = {};
     let bannedMap = {};
@@ -886,7 +888,7 @@
 
       Object.values(ordersMap || {}).forEach(o => {
         if (!o || typeof o !== "object") return;
-        const rawPhone = o.phone || o.buyerPhone || "";
+        const rawPhone = o.phone || o.buyerPhone || o.ownerPhone || "";
         const pKey = phoneKey(rawPhone) || (o.buyer ? `buyer:${String(o.buyer).trim().toLowerCase()}` : "");
         if (!pKey) return;
         const prev = map.get(pKey) || {
@@ -911,153 +913,6 @@
       return Array.from(map.values()).sort((a, b) => b.orderCount - a.orderCount);
     }
 
-    function applyAdminLang(lang) {
-      adminLang = lang === "EN" ? "EN" : "MM";
-      localStorage.setItem("sz_admin_lang_v1", adminLang);
-      const dict = ADMIN_TEXT[adminLang];
-      document.querySelectorAll("[data-at]").forEach(el => {
-        const k = el.getAttribute("data-at");
-        if (dict[k]) el.textContent = dict[k];
-      });
-      document.getElementById("adminLangBtn").textContent = adminLang === "MM" ? "MM / EN" : "EN / MM";
-      renderOrders();
-      renderUsersAndBan();
-    }
-
-    function toggleAdminLang() {
-      applyAdminLang(adminLang === "MM" ? "EN" : "MM");
-    }
-
-    async function fbGet(path) {
-      const res = await fetch(`${FIREBASE_DB_URL}${path}.json?nocache=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("GET failed");
-      return res.json();
-    }
-
-    async function fbPut(path, data) {
-      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error("PUT failed");
-      return res.json();
-    }
-
-    async function fbPatch(path, data) {
-      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error("PATCH failed");
-      return res.json();
-    }
-
-    async function fbDelete(path) {
-      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, { method: "DELETE" });
-      if (!res.ok) throw new Error("DELETE failed");
-      return res.json();
-    }
-
-    function switchTab(tab) {
-      ["orders", "done", "noti", "giveaway", "users"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-        document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
-      });
-    }
-
-    function getOrderReceiptSrc(o) {
-      return o?.screenshot || o?.receiptImage || o?.receipt || o?.screenshotDataUrl || "";
-    }
-
-    function openAdminReceiptModal(orderId, payMethod, src) {
-      if (!src) return;
-      const modal = document.getElementById("adminReceiptModal");
-      const img = document.getElementById("adminReceiptModalImg");
-      const title = document.getElementById("adminReceiptModalTitle");
-      if (!modal || !img) return;
-      if (title) title.textContent = `${payMethod || "Payment"} Receipt · #${orderId || ""}`;
-      img.src = src;
-      modal.classList.add("open");
-    }
-
-    function closeAdminReceiptModal() {
-      const modal = document.getElementById("adminReceiptModal");
-      const img = document.getElementById("adminReceiptModalImg");
-      if (modal) modal.classList.remove("open");
-      if (img) img.src = "";
-    }
-
-    function handleReceiptThumbClick(el) {
-      if (!el) return;
-      const orderId = el.getAttribute("data-order-id") || "";
-      const payMethod = el.getAttribute("data-pay") || "Payment";
-      openAdminReceiptModal(orderId, payMethod, el.currentSrc || el.src || "");
-    }
-
-    function renderReceiptBlock(o) {
-      const src = getOrderReceiptSrc(o);
-      const pay = String(o?.pay || "KBZPay");
-      if (!src) {
-        return `<div class="receipt-box" style="color:var(--red); font-size:12px;">⚠️ ${escapeHtml(pay)} ပြေစာပုံ မပါရှိပါ</div>`;
-      }
-      return `
-        <div class="receipt-box">
-          <div style="font-size:12px; color:var(--teal); font-weight:800;">
-            🧾 ${escapeHtml(pay)} ပြေစာ (နှိပ်၍ ကြီးကြည့်ပါ)
-          </div>
-          <img
-            src="${escapeAttr(src)}"
-            alt="${escapeAttr(pay)} Receipt"
-            class="receipt-thumb"
-            data-order-id="${escapeAttr(o.id || "")}"
-            data-pay="${escapeAttr(pay)}"
-            onclick="handleReceiptThumbClick(this)"
-          />
-        </div>
-      `;
-    }
-
-    function resolveOrderStorageKey(orderId) {
-      if (ordersMap && Object.prototype.hasOwnProperty.call(ordersMap, orderId)) {
-        return orderId;
-      }
-      for (const [k, v] of Object.entries(ordersMap || {})) {
-        if (v && String(v.id || k) === String(orderId)) {
-          return k;
-        }
-      }
-      return orderId;
-    }
-
-    async function setOrderStatus(orderId, newStatus) {
-      const storageKey = resolveOrderStorageKey(orderId);
-      const o = ordersMap[storageKey] || ordersMap[orderId];
-      if (!o) return;
-      const reasonEl = document.getElementById("rejectReason_" + orderId);
-      const reason = reasonEl ? reasonEl.value.trim() : "";
-      const nowTs = Date.now();
-      const updated = {
-        ...o,
-        status: newStatus,
-        rejectReason: newStatus === "Rejected" ? reason : "",
-        updatedAt: nowTs
-      };
-      ordersMap[storageKey] = updated;
-      renderOrders();
-      try {
-        await fbPatch(`/orders/${encodeURIComponent(storageKey)}`, {
-          status: newStatus,
-          rejectReason: newStatus === "Rejected" ? reason : "",
-          updatedAt: nowTs
-        });
-        showToast(newStatus === "Confirmed" ? "Order Confirmed!" : `Order ${newStatus}`);
-      } catch (e) {
-        showToast("Sync error");
-      }
-    }
-
     function matchesOrderFilter(o, queryRaw, payFilterRaw) {
       const payFilter = String(payFilterRaw || "ALL").toUpperCase();
       const payVal = String(o.pay || "KBZPay").toUpperCase();
@@ -1074,6 +929,7 @@
         o.ign,
         o.buyer,
         o.phone,
+        o.ownerPhone,
         o.pkg,
         o.pay,
         o.status
@@ -1081,6 +937,21 @@
         .map(x => String(x || "").toLowerCase())
         .join(" ");
       return hay.includes(q);
+    }
+
+    function renderReceiptBlock(o) {
+      const src = o.receiptUrl || o.receipt || o.screenshot || o.ss || "";
+      if (!src) {
+        return `<div class="receipt-box"><span class="muted-sm">Receipt: No screenshot attached</span></div>`;
+      }
+      const safeSrc = escapeAttr(src);
+      const title = escapeAttr(`Order #${o.id || ""} · ${o.pay || ""}`);
+      return `
+        <div class="receipt-box">
+          <div class="muted-sm">Payment Receipt (${escapeHtml(o.pay || "Receipt")})</div>
+          <img src="${safeSrc}" alt="Receipt" class="receipt-thumb" onclick="openAdminReceiptModal('${safeSrc}', '${title}')" />
+        </div>
+      `;
     }
 
     function renderOrders() {
@@ -1195,6 +1066,105 @@
       }
     }
 
+    async function pushToAppsScript(payload) {
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow"
+        });
+        if (!res.ok) return false;
+        const txt = await res.text();
+        try {
+          const parsed = JSON.parse(txt);
+          return parsed.ok !== false;
+        } catch (e) {
+          return true;
+        }
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function setOrderStatus(orderId, newStatus) {
+      const reasonEl = document.getElementById("rejectReason_" + orderId);
+      const rejectReason = newStatus === "Rejected" ? (reasonEl ? reasonEl.value.trim() : "") : "";
+
+      if (ordersMap[orderId]) {
+        ordersMap[orderId].status = newStatus;
+        ordersMap[orderId].rejectReason = rejectReason;
+        renderOrders();
+      }
+
+      const ok = await pushToAppsScript({
+        action: "updateOrderStatus",
+        orderId,
+        status: newStatus,
+        rejectReason
+      });
+
+      if (ok) {
+        showToast(`Order #${orderId} → ${newStatus}`);
+        await syncAdminFromSheet();
+      } else {
+        showToast("Sheet update failed");
+      }
+    }
+
+    async function syncAdminFromSheet() {
+      const badge = document.getElementById("liveSyncBadge");
+      try {
+        const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${APPS_SCRIPT_URL}${sep}action=all&t=${Date.now()}`, {
+          cache: "no-store",
+          redirect: "follow"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data || data.ok === false) throw new Error("Bad response");
+
+        if (data.orders && typeof data.orders === "object") {
+          ordersMap = data.orders;
+          notifyNewPendingOrders();
+        }
+        if (Array.isArray(data.notifications)) {
+          inboxMap = {};
+          data.notifications.forEach((n, idx) => {
+            const k = n.id || ("noti_" + idx);
+            inboxMap[k] = {
+              title: n.title || "Notice",
+              tag: n.type || "New",
+              body: n.message || "",
+              createdAt: n.createdAt || (Date.now() - idx * 1000)
+            };
+          });
+        }
+        if (Array.isArray(data.giveaways)) {
+          giveawaysMap = {};
+          data.giveaways.forEach((g, idx) => {
+            const k = g.id || ("gw_" + idx);
+            giveawaysMap[k] = {
+              title: g.title || "Giveaway",
+              subtitle: g.desc || "",
+              schedule: g.schedule || "",
+              rules: g.rules || "",
+              status: g.status || "ACTIVE",
+              createdAt: g.createdAt || (Date.now() - idx * 1000)
+            };
+          });
+        }
+
+        if (badge) badge.textContent = "● Live Sync";
+        renderOrders();
+        renderInboxList();
+        renderGiveaways();
+        renderUsersList();
+      } catch (e) {
+        if (badge) badge.textContent = "● Retry Sync";
+      }
+    }
+
     function readFileAsDataUrl(file, cb) {
       const reader = new FileReader();
       reader.onload = ev => cb(ev.target.result);
@@ -1261,8 +1231,8 @@
 
     async function saveAnnouncementAndPushNoti() {
       const ticker = document.getElementById("annTickerInput").value.trim();
-      const noticeTitle = document.getElementById("annNoticeTitleInput").value.trim();
-      const noticeBody = document.getElementById("annNoticeBodyInput").value.trim();
+      const noticeTitle = document.getElementById("annNoticeTitleInput").value.trim() || "Service Notice";
+      const noticeBody = document.getElementById("annNoticeBodyInput").value.trim() || ticker;
       const nowTs = Date.now();
       announcementObj = {
         ticker,
@@ -1271,7 +1241,19 @@
         notiSeq: (announcementObj?.notiSeq || 0) + 1,
         updatedAt: nowTs
       };
-      await fbPut("/announcements", announcementObj);
+      if (noticeBody) {
+        const id = "NOTI_" + nowTs;
+        inboxMap[id] = { title: noticeTitle, tag: "Notice", body: noticeBody, createdAt: nowTs };
+        await pushToAppsScript({
+          action: "addNotification",
+          id,
+          title: noticeTitle,
+          message: noticeBody,
+          type: "notice",
+          time: new Date().toLocaleString()
+        });
+        renderInboxList();
+      }
       showToast(adminLang === "MM" ? "Ticker နှင့် Notice ပို့ပြီးပါပြီ!" : "Ticker & Notice pushed!");
     }
 
@@ -1286,16 +1268,23 @@
       const id = "INB_" + Date.now();
       const item = { title, tag, body, createdAt: Date.now() };
       inboxMap[id] = item;
-      await fbPut(`/inboxNotices/${id}`, item);
+      const ok = await pushToAppsScript({
+        action: "addNotification",
+        id,
+        title,
+        message: body,
+        type: tag.toLowerCase().includes("maint") ? "maintenance" : "notice",
+        time: new Date().toLocaleString()
+      });
       document.getElementById("inboxTitleInput").value = "";
       document.getElementById("inboxBodyInput").value = "";
       renderInboxList();
-      showToast(adminLang === "MM" ? "Inbox Notice တင်ပြီးပါပြီ!" : "Inbox Notice published!");
+      showToast(ok ? (adminLang === "MM" ? "Inbox Notice တင်ပြီးပါပြီ!" : "Inbox Notice published!") : "Sync warning");
     }
 
     async function deleteInboxNotice(id) {
       delete inboxMap[id];
-      await fbDelete(`/inboxNotices/${id}`);
+      await pushToAppsScript({ action: "deleteNotification", id });
       renderInboxList();
       showToast("Deleted");
     }
@@ -1343,7 +1332,14 @@
         createdAt: Date.now()
       };
       gameNewsMap[id] = item;
-      await fbPut(`/gameNews/${id}`, item);
+      await pushToAppsScript({
+        action: "addNotification",
+        id,
+        title: title || badge || "Game Update",
+        message: [badge ? `[${badge}]` : "", desc, imageUrl ? `Img: ${imageUrl}` : ""].filter(Boolean).join(" ") || "Game Update",
+        type: "notice",
+        time: new Date().toLocaleString()
+      });
 
       newsImageDraft = "";
       document.getElementById("newsImgFileInput").value = "";
@@ -1357,7 +1353,7 @@
 
     async function deleteGameNewsItem(id) {
       delete gameNewsMap[id];
-      await fbDelete(`/gameNews/${id}`);
+      await pushToAppsScript({ action: "deleteNotification", id });
       renderGameNewsList();
       showToast("Deleted");
     }
@@ -1382,6 +1378,62 @@
       `).join("");
     }
 
+    async function addGiveawaySeason() {
+      const imageUrl = gwImageDraft || document.getElementById("gwImgUrlInput").value.trim();
+      const startDate = document.getElementById("gwStartDateInput").value;
+      const endDate = document.getElementById("gwEndDateInput").value;
+      const title = document.getElementById("gwTitleInput").value.trim();
+      const subtitle = document.getElementById("gwSubtitleInput").value.trim();
+      const rules = document.getElementById("gwRulesInput").value.trim();
+
+      if (!title) {
+        showToast(adminLang === "MM" ? "Giveaway Title ထည့်ပါ" : "Enter Giveaway Title");
+        return;
+      }
+
+      const id = "GW_" + Date.now();
+      const item = {
+        imageUrl,
+        startDate,
+        endDate,
+        title,
+        subtitle,
+        rules,
+        status: "ACTIVE",
+        createdAt: Date.now()
+      };
+      giveawaysMap[id] = item;
+
+      const schedule = [startDate, endDate].filter(Boolean).join(" → ") || "Ongoing";
+      const ok = await pushToAppsScript({
+        action: "addGiveaway",
+        id,
+        title,
+        desc: subtitle,
+        schedule,
+        rules,
+        status: "ACTIVE"
+      });
+
+      gwImageDraft = "";
+      document.getElementById("gwImgFileInput").value = "";
+      document.getElementById("gwImgUrlInput").value = "";
+      document.getElementById("gwAdminPreview").classList.add("hidden");
+      document.getElementById("gwTitleInput").value = "";
+      document.getElementById("gwSubtitleInput").value = "";
+      document.getElementById("gwRulesInput").value = "";
+
+      renderGiveaways();
+      showToast(ok ? (adminLang === "MM" ? "Giveaway သိမ်းပြီးပါပြီ!" : "Giveaway saved!") : "Sync warning");
+    }
+
+    async function deleteGiveaway(id) {
+      delete giveawaysMap[id];
+      await pushToAppsScript({ action: "deleteGiveaway", id });
+      renderGiveaways();
+      showToast("Deleted");
+    }
+
     function renderGiveaways() {
       const box = document.getElementById("giveawayListBox");
       if (!box) return;
@@ -1398,11 +1450,12 @@
           <div class="item-row">
             <div class="item-top">
               <strong>${escapeHtml(gw.title)}</strong>
-              <span class="badge ${isEnded ? "b-rejected" : "b-confirmed"}">${isEnded ? "Ended" : "Active"}</span>
+              <span class="badge ${isEnded ? "b-rejected" : "b-confirmed"}">${isEnded ? "Ended" : (gw.status || "Active")}</span>
             </div>
             ${gw.imageUrl ? `<img src="${escapeAttr(gw.imageUrl)}" class="thumb-preview" alt="Giveaway" />` : ""}
             <div class="muted-sm" style="margin-top:6px;">${escapeHtml(gw.subtitle || "")}</div>
-            <div class="muted-sm" style="margin-top:4px;">Start: ${escapeHtml(gw.startDate || "-")} | End: ${escapeHtml(gw.endDate || "-")}</div>
+            <div class="muted-sm" style="margin-top:4px;">Schedule: ${escapeHtml(gw.schedule || [gw.startDate, gw.endDate].filter(Boolean).join(" → ") || "-")}</div>
+            ${gw.rules ? `<div class="muted-sm" style="margin-top:4px; white-space:pre-line;">Rules: ${escapeHtml(gw.rules)}</div>` : ""}
             <div class="actions-row">
               <button type="button" class="btn btn-del" onclick="deleteGiveaway('${escapeAttr(id)}')">Delete</button>
             </div>
@@ -1411,179 +1464,114 @@
       }).join("");
     }
 
-    async function addGiveawaySeason() {
-      const title = document.getElementById("gwTitleInput").value.trim();
-      const subtitle = document.getElementById("gwSubtitleInput").value.trim();
-      const rules = document.getElementById("gwRulesInput").value.trim();
-      const startDate = document.getElementById("gwStartDateInput").value;
-      const endDate = document.getElementById("gwEndDateInput").value;
-      const imageUrl = gwImageDraft || document.getElementById("gwImgUrlInput").value.trim();
-
-      if (!title && !imageUrl) {
-        showToast(adminLang === "MM" ? "Giveaway Title သို့မဟုတ် ပုံ ထည့်ပါ" : "Enter Giveaway Title or image");
+    function banPhoneManual() {
+      const raw = document.getElementById("banPhoneInput").value.trim();
+      const pKey = phoneKey(raw);
+      if (!pKey) {
+        showToast(adminLang === "MM" ? "ဖုန်းနံပါတ် ထည့်ပါ" : "Enter phone number");
         return;
       }
-
-      const nowTs = Date.now();
-      const id = "GW_" + nowTs;
-      const item = {
-        title: title || "Giveaway",
-        subtitle,
-        rules,
-        detail: rules,
-        startDate,
-        endDate,
-        imageUrl,
-        status: "Active",
-        published: true,
-        createdAt: nowTs,
-        updatedAt: nowTs
-      };
-      giveawaysMap[id] = item;
-      await fbPut(`/giveaways/${id}`, item);
-
-      gwImageDraft = "";
-      document.getElementById("gwImgFileInput").value = "";
-      document.getElementById("gwImgUrlInput").value = "";
-      document.getElementById("gwAdminPreview").classList.add("hidden");
-      document.getElementById("gwTitleInput").value = "";
-      document.getElementById("gwSubtitleInput").value = "";
-      document.getElementById("gwRulesInput").value = "";
-      document.getElementById("gwStartDateInput").value = "";
-      document.getElementById("gwEndDateInput").value = "";
-      renderGiveaways();
-      showToast(adminLang === "MM" ? "Giveaway သိမ်းပြီးပါပြီ!" : "Giveaway saved!");
+      bannedMap[pKey] = { phone: normalizePhone(raw) || raw, bannedAt: Date.now() };
+      document.getElementById("banPhoneInput").value = "";
+      renderUsersList();
+      showToast("Banned: " + (normalizePhone(raw) || raw));
     }
 
-    async function deleteGiveaway(id) {
-      delete giveawaysMap[id];
-      await fbDelete(`/giveaways/${id}`);
-      renderGiveaways();
-      showToast("Deleted");
+    function toggleBanPhone(pKey, phoneText) {
+      if (bannedMap[pKey]) {
+        delete bannedMap[pKey];
+        showToast("Unbanned: " + phoneText);
+      } else {
+        bannedMap[pKey] = { phone: phoneText, bannedAt: Date.now() };
+        showToast("Banned: " + phoneText);
+      }
+      renderUsersList();
     }
 
-    function renderUsersAndBan() {
+    function renderUsersList() {
       const box = document.getElementById("usersListBox");
       if (!box) return;
-      const customers = getAllCustomerSummary();
-      if (!customers.length) {
-        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Customer အသုံးပြုသူ မရှိသေးပါ။" : "No customer users yet."}</div>`;
+      const list = getAllCustomerSummary();
+      if (!list.length) {
+        box.innerHTML = `<div class="muted-sm">No registered users yet.</div>`;
         return;
       }
-
-      const summaryLine = `
-        <div class="muted-sm" style="margin-bottom:10px;">
-          ${adminLang === "MM" ? "စုစုပေါင်း Customer လူဦးရေ" : "Total Customers"}:
-          <span class="gold">${customers.length}</span>
-        </div>
-      `;
-
-      box.innerHTML = summaryLine + customers.map(c => {
-        const cleanDigits = phoneKey(c.phone);
-        const isBanned = !!(cleanDigits && bannedMap && bannedMap[cleanDigits]);
+      box.innerHTML = list.map(u => {
+        const isBanned = !!bannedMap[u.key];
         return `
           <div class="item-row">
             <div class="item-top">
-              <strong>${escapeHtml(c.name)} (${escapeHtml(c.phone)})</strong>
-              <span class="badge ${isBanned ? "b-rejected" : "b-confirmed"}">${isBanned ? "Banned" : "Active"}</span>
-            </div>
-            <div class="muted-sm">
-              Orders: <span class="gold">${c.orderCount}</span> · Confirmed: <span class="green">${c.confirmedCount}</span> · Spent: <span class="teal">${formatMmk(c.totalSpent)}</span>
-            </div>
-            ${cleanDigits ? `
-              <div class="actions-row">
-                ${isBanned
-                  ? `<button type="button" class="btn btn-ok" onclick="unbanKey('${escapeAttr(cleanDigits)}')">Unban</button>`
-                  : `<button type="button" class="btn btn-del" onclick="banKey('${escapeAttr(cleanDigits)}', '${escapeAttr(c.phone)}')">Ban</button>`
-                }
+              <div>
+                <strong>${escapeHtml(u.name)}</strong> · <span class="muted-sm">${escapeHtml(u.phone)}</span>
+                <span class="badge ${isBanned ? "b-rejected" : "b-confirmed"}">${isBanned ? "BANNED" : "ACTIVE"}</span>
               </div>
-            ` : ""}
+              <button type="button" class="btn ${isBanned ? "btn-ok" : "btn-del"}" onclick="toggleBanPhone('${escapeAttr(u.key)}', '${escapeAttr(u.phone)}')">
+                ${isBanned ? "Unban" : "Ban"}
+              </button>
+            </div>
+            <div class="muted-sm">Orders: ${u.orderCount} · Confirmed: ${u.confirmedCount} · Spent: <span class="gold">${formatMmk(u.totalSpent)}</span></div>
           </div>
         `;
       }).join("");
     }
 
-    async function banKey(key, phone) {
-      if (!key) return;
-      bannedMap[key] = { phone: phone || key, bannedAt: Date.now() };
-      await fbPut(`/bannedUsers/${key}`, bannedMap[key]);
-      renderUsersAndBan();
-      showToast("Banned");
-    }
-
-    async function unbanKey(key) {
-      if (!key) return;
-      delete bannedMap[key];
-      await fbDelete(`/bannedUsers/${key}`);
-      renderUsersAndBan();
-      showToast("Unbanned");
-    }
-
-    async function banPhoneManual() {
-      const norm = normalizePhone(document.getElementById("banPhoneInput").value.trim());
-      const key = phoneKey(norm);
-      if (!key) {
-        showToast(adminLang === "MM" ? "ဖုန်းနံပါတ်မှန် ရိုက်ပါ" : "Enter valid phone");
-        return;
-      }
-      await banKey(key, norm);
-      document.getElementById("banPhoneInput").value = "";
-    }
-
-    async function syncAdminData() {
-      const activeEl = document.activeElement;
-      const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
-      if (isTyping) return;
-
-      try {
-        const [ord, usr, ban, ann, inb, gw, news] = await Promise.all([
-          fbGet("/orders"),
-          fbGet("/users"),
-          fbGet("/bannedUsers"),
-          fbGet("/announcements"),
-          fbGet("/inboxNotices"),
-          fbGet("/giveaways"),
-          fbGet("/gameNews")
-        ]);
-
-        if (ord && typeof ord === "object") {
-          ordersMap = ord;
-        } else if (ord === null) {
-          ordersMap = {};
-        }
-
-        if (usr && typeof usr === "object") usersMap = usr;
-        if (ban && typeof ban === "object") bannedMap = ban;
-        if (ann && typeof ann === "object") announcementObj = ann;
-        if (inb && typeof inb === "object") inboxMap = inb;
-        if (gw && typeof gw === "object") giveawaysMap = gw;
-        if (news && typeof news === "object") gameNewsMap = news;
-
-        notifyNewPendingOrders();
-        renderOrders();
+    function switchTab(tab) {
+      ["orders", "done", "noti", "giveaway", "users"].forEach(t => {
+        document.getElementById("tab-" + t)?.classList.toggle("active", t === tab);
+        document.getElementById("panel-" + t)?.classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "orders" || tab === "done") renderOrders();
+      if (tab === "noti") {
         renderAnnouncementForm();
         renderInboxList();
         renderGameNewsList();
-        renderGiveaways();
-        renderUsersAndBan();
-      } catch (e) {}
+      }
+      if (tab === "giveaway") renderGiveaways();
+      if (tab === "users") renderUsersList();
     }
 
-    function startAdminStream() {
-      try {
-        if (typeof FIREBASE_DB_URL === "undefined" || !FIREBASE_DB_URL) return;
-        const es = new EventSource(`${FIREBASE_DB_URL}/.json`);
-        es.addEventListener("put", () => syncAdminData());
-        es.addEventListener("patch", () => syncAdminData());
-      } catch (e) {}
+    function openAdminReceiptModal(src, title) {
+      const modal = document.getElementById("adminReceiptModal");
+      const img = document.getElementById("adminReceiptModalImg");
+      const t = document.getElementById("adminReceiptModalTitle");
+      if (!modal || !img || !src) return;
+      img.src = src;
+      if (t) t.textContent = title || "Payment Receipt";
+      modal.classList.add("open");
     }
 
-    applyAdminLang(adminLang);
-    loadSheetCostLookup();
-    syncAdminData();
-    startAdminStream();
-    setInterval(syncAdminData, 2000);
-    setInterval(renderGiveaways, 10000);
+    function closeAdminReceiptModal() {
+      const modal = document.getElementById("adminReceiptModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    function toggleAdminLang() {
+      adminLang = adminLang === "MM" ? "EN" : "MM";
+      localStorage.setItem("sz_admin_lang_v1", adminLang);
+      localStorage.setItem("sz_admin_lang", adminLang);
+      applyAdminLang();
+      renderOrders();
+      renderGiveaways();
+    }
+
+    function applyAdminLang() {
+      const dict = ADMIN_TEXT[adminLang] || ADMIN_TEXT.MM;
+      document.querySelectorAll("[data-at]").forEach(el => {
+        const key = el.getAttribute("data-at");
+        if (key && dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
+      });
+      const btn = document.getElementById("adminLangBtn");
+      if (btn) btn.textContent = adminLang === "MM" ? "MM / EN" : "EN / MM";
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      applyAdminLang();
+      await loadSheetCostLookup();
+      await syncAdminFromSheet();
+      setInterval(syncAdminFromSheet, 8000);
+    });
   </script>
 </body>
 </html>
