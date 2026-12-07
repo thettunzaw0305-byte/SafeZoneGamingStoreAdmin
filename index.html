@@ -1180,12 +1180,11 @@
       await banKey(key, norm);
       document.getElementById("banPhoneInput").value = "";
     }
-
     async function syncAdminData() {
       const activeEl = document.activeElement;
-const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
-if (isTyping) return;
-      
+      const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+      if (isTyping) return;
+
       try {
         const [ord, usr, ban, ann, inb, gw, news] = await Promise.all([
           fbGet("/orders"),
@@ -1196,13 +1195,19 @@ if (isTyping) return;
           fbGet("/giveaways"),
           fbGet("/gameNews")
         ]);
-        ordersMap = ord || {};
-        usersMap = usr || {};
-        bannedMap = ban || {};
-        announcementObj = ann || null;
-        inboxMap = inb || {};
-        giveawaysMap = gw || {};
-        gameNewsMap = news || {};
+
+        if (ord && typeof ord === "object") {
+          ordersMap = ord;
+        } else if (ord === null) {
+          ordersMap = {};
+        }
+
+        if (usr && typeof usr === "object") usersMap = usr;
+        if (ban && typeof ban === "object") bannedMap = ban;
+        if (ann && typeof ann === "object") announcementObj = ann;
+        if (inb && typeof inb === "object") inboxMap = inb;
+        if (gw && typeof gw === "object") giveawaysMap = gw;
+        if (news && typeof news === "object") gameNewsMap = news;
 
         renderOrders();
         renderAnnouncementForm();
@@ -1215,6 +1220,7 @@ if (isTyping) return;
 
     function startAdminStream() {
       try {
+        if (typeof FIREBASE_DB_URL === "undefined" || !FIREBASE_DB_URL) return;
         const es = new EventSource(`${FIREBASE_DB_URL}/.json`);
         es.addEventListener("put", () => syncAdminData());
         es.addEventListener("patch", () => syncAdminData());
@@ -1227,6 +1233,8 @@ if (isTyping) return;
     startAdminStream();
     setInterval(syncAdminData, 2000);
     setInterval(renderGiveaways, 10000);
+    
+    
   </script>
 </body>
 </html>
