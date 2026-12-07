@@ -149,9 +149,9 @@
 
     .filter-bar {
       display: grid;
-      grid-template-columns: 1fr 136px;
+      grid-template-columns: 1fr 140px;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .filter-bar .inp,
@@ -357,7 +357,7 @@
   </header>
 
   <div class="wrap">
-    <!-- ==================== ORDER, CUSTOMER & PROFIT SUMMARY ==================== -->
+    <!-- ==================== ORDER & PROFIT SUMMARY ==================== -->
     <div class="kpi-grid">
       <div class="kpi-box">
         <div class="kpi-lbl" data-at="pendingLbl">Pending လုပ်ရမည့်ခုရေ</div>
@@ -376,7 +376,7 @@
         <div class="kpi-val" style="color: var(--green);" id="kpiTotalProfit">0 MMK</div>
       </div>
       <div class="kpi-box" style="grid-column: span 2;">
-        <div class="kpi-lbl" data-at="customersLbl">Customer အသုံးပြုသူ စုစုပေါင်း (Users + Order Buyers)</div>
+        <div class="kpi-lbl" data-at="customersLbl">Customer အသုံးပြုသူ စုစုပေါင်း</div>
         <div class="kpi-val" style="color: var(--gold);" id="kpiCustomerCount">0</div>
       </div>
     </div>
@@ -389,8 +389,8 @@
       <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')" data-at="tabUsers">Users</button>
     </div>
 
-    <!-- Search Box & Payment Filter -->
-    <div id="orderFilterBar" class="filter-bar">
+    <!-- Order Search & Payment Filter (Controls Pending & Done Lists) -->
+    <div class="filter-bar">
       <input
         type="text"
         id="adminOrderSearchInput"
@@ -539,7 +539,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title" data-at="regUsersTitle">Registered Users & Customer Activity</div>
+        <div class="card-title" data-at="regUsersTitle">Registered Users</div>
         <div id="usersListBox"><div class="muted-sm">Loading users...</div></div>
       </div>
     </div>
@@ -550,14 +550,12 @@
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7KisnEu-HMQwldWqd7iPPwBUTUX1B1Kl7VzsA4OpfLTmoJLWA7Uf1vw2gj-uNEW3B4En4wyiQ1nBW/pub?gid=0&single=true&output=csv";
     const ADMIN_PIN_CODE = "8526";
 
-    // Google Sheet မှာ 'profit' column ရှိရင် Sheet က အမြတ်ကို တိုက်ရိုက်သုံးမလား (true)၊ ရောင်းဈေး-အရင်း တွက်မလား (false)
-    const USE_DIRECT_SHEET_PROFIT = true;
-
     function unlockAdminPin() {
       const val = (document.getElementById("adminPinInput").value || "").trim();
       if (val === ADMIN_PIN_CODE) {
         sessionStorage.setItem("sz_admin_unlocked_v1", "1");
         document.getElementById("adminPinGate").classList.add("hidden");
+        requestAdminNotiPermission();
       } else {
         showToast("Wrong PIN");
       }
@@ -567,6 +565,7 @@
       document.addEventListener("DOMContentLoaded", () => {
         const g = document.getElementById("adminPinGate");
         if (g) g.classList.add("hidden");
+        requestAdminNotiPermission();
       });
     }
 
@@ -611,7 +610,7 @@
         pubGwListTitle: "တင်ထားသော Giveaway များ",
         banCardTitle: "ဖုန်းနံပါတ် Ban / Unban လုပ်ရန်",
         banBtn: "ဖုန်းနံပါတ် Ban မည်",
-        regUsersTitle: "Customer အသုံးပြုသူ စာရင်း",
+        regUsersTitle: "မှတ်ပုံတင်ထားသော အကောင့်များ",
         sellPrice: "ရောင်းဈေး",
         costPrice: "အရင်း",
         profitAmt: "အမြတ်"
@@ -656,7 +655,7 @@
         pubGwListTitle: "Published Giveaways",
         banCardTitle: "Ban / Unban Phone Number",
         banBtn: "Ban Phone Number",
-        regUsersTitle: "Customer Users & Order Activity",
+        regUsersTitle: "Registered Users",
         sellPrice: "Sell",
         costPrice: "Cost",
         profitAmt: "Profit"
@@ -672,6 +671,8 @@
     let gameNewsMap = {};
     let announcementObj = null;
     let sheetPriceLookup = {};
+    let seenPendingOrderIds = new Set();
+    let initialOrdersLoaded = false;
 
     let newsImageDraft = "";
     let gwImageDraft = "";
@@ -695,6 +696,56 @@
       el.textContent = msg;
       el.classList.add("show");
       setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    async function requestAdminNotiPermission() {
+      try {
+        if (!("Notification" in window)) return;
+        if (Notification.permission === "default") {
+          await Notification.requestPermission();
+        }
+      } catch (e) {}
+    }
+
+    async function szRequestAndShowNoti(title, body, tag = "safezone-admin-noti") {
+      try {
+        if (!("Notification" in window)) return;
+        if (Notification.permission === "default") {
+          await Notification.requestPermission();
+        }
+        if (Notification.permission === "granted") {
+          new Notification(title || "SafeZone Admin", {
+            body: body || "",
+            tag: tag
+          });
+        }
+      } catch (e) {}
+    }
+
+    function notifyNewPendingOrders() {
+      const entries = Object.entries(ordersMap || {}).map(([k, v]) => ({ id: v?.id || k, ...v }));
+      const pendingNow = entries.filter(o => String(o.status || "Pending").toLowerCase() === "pending");
+
+      if (!initialOrdersLoaded) {
+        pendingNow.forEach(o => seenPendingOrderIds.add(String(o.id)));
+        initialOrdersLoaded = true;
+        return;
+      }
+
+      pendingNow.forEach(o => {
+        const oid = String(o.id);
+        if (!seenPendingOrderIds.has(oid)) {
+          seenPendingOrderIds.add(oid);
+          const gameLabel = o.game || "MLBB";
+          const pkgLabel = o.pkg || "-";
+          const totalLabel = formatMmk(o.total);
+          szRequestAndShowNoti(
+            `New Order #${oid}`,
+            `${gameLabel} · ${pkgLabel} · ${totalLabel}`,
+            `sz-order-${oid}`
+          );
+        }
+      });
     }
 
     function phoneKey(phone) {
@@ -756,15 +807,10 @@
           const game = (cols[gIdx] || "").toUpperCase().includes("PUBG") ? "PUBG" : "MLBB";
           const pkg = (cols[pIdx] || "").trim().toLowerCase();
           const cost = parseFloat((cols[cIdx] || "0").replace(/,/g, "")) || 0;
-          const hasExplicitProfit = prIdx >= 0 && cols[prIdx] !== undefined && String(cols[prIdx]).trim() !== "";
-          const rawPr = hasExplicitProfit ? parseFloat(String(cols[prIdx]).replace(/,/g, "")) : NaN;
+          const rawPr = prIdx >= 0 && cols[prIdx] !== "" ? parseFloat(cols[prIdx]) : NaN;
           if (!pkg || cost <= 0) continue;
           const profit = !isNaN(rawPr) ? rawPr : calcDefaultProfit(cost);
-          map[`${game}::${pkg}`] = {
-            cost,
-            profit,
-            hasExplicitProfit: !isNaN(rawPr)
-          };
+          map[`${game}::${pkg}`] = { cost, profit };
         }
         sheetPriceLookup = map;
         renderOrders();
@@ -778,9 +824,7 @@
       const found = sheetPriceLookup[key];
       if (found) {
         const totalCost = found.cost * qty;
-        const profit = (USE_DIRECT_SHEET_PROFIT && found.hasExplicitProfit)
-          ? found.profit * qty
-          : (totalSell - totalCost);
+        const profit = totalSell - totalCost;
         return { totalCost, profit };
       }
       return { totalCost: 0, profit: 0 };
@@ -800,8 +844,7 @@
           phone: normalizePhone(rawPhone) || rawPhone || "-",
           orderCount: 0,
           confirmedCount: 0,
-          totalSpent: 0,
-          source: "Registered"
+          totalSpent: 0
         });
       });
 
@@ -816,8 +859,7 @@
           phone: normalizePhone(rawPhone) || rawPhone || "-",
           orderCount: 0,
           confirmedCount: 0,
-          totalSpent: 0,
-          source: "Order"
+          totalSpent: 0
         };
         prev.orderCount += 1;
         if (String(o.status || "").toLowerCase() === "confirmed") {
@@ -887,10 +929,6 @@
         document.getElementById("tab-" + t).classList.toggle("active", t === tab);
         document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
       });
-      const filterBar = document.getElementById("orderFilterBar");
-      if (filterBar) {
-        filterBar.classList.toggle("hidden", !(tab === "orders" || tab === "done"));
-      }
     }
 
     function getOrderReceiptSrc(o) {
@@ -1037,14 +1075,14 @@
         totalProfit += cp.profit;
       });
 
-      const allCustomers = getAllCustomerSummary();
+      const customers = getAllCustomerSummary();
 
       document.getElementById("kpiPendingCount").textContent = allPending.length;
       document.getElementById("kpiConfirmedCount").textContent = confirmedList.length;
       document.getElementById("kpiTotalCost").textContent = formatMmk(totalCost);
       document.getElementById("kpiTotalProfit").textContent = formatMmk(totalProfit);
       const custKpi = document.getElementById("kpiCustomerCount");
-      if (custKpi) custKpi.textContent = `${allCustomers.length} Users`;
+      if (custKpi) custKpi.textContent = `${customers.length}`;
 
       if (!pendingList.length) {
         pendingBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Pending Order မရှိပါ။" : "No pending orders."}</div>`;
@@ -1397,14 +1435,14 @@
         return;
       }
 
-      const headerSummary = `
+      const summaryLine = `
         <div class="muted-sm" style="margin-bottom:10px;">
           ${adminLang === "MM" ? "စုစုပေါင်း Customer လူဦးရေ" : "Total Customers"}:
           <span class="gold">${customers.length}</span>
         </div>
       `;
 
-      box.innerHTML = headerSummary + customers.map(c => {
+      box.innerHTML = summaryLine + customers.map(c => {
         const cleanDigits = phoneKey(c.phone);
         const isBanned = !!(cleanDigits && bannedMap && bannedMap[cleanDigits]);
         return `
@@ -1485,6 +1523,7 @@
         if (gw && typeof gw === "object") giveawaysMap = gw;
         if (news && typeof news === "object") gameNewsMap = news;
 
+        notifyNewPendingOrders();
         renderOrders();
         renderAnnouncementForm();
         renderInboxList();
