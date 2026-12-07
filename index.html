@@ -147,6 +147,18 @@
 
     .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-bar .inp,
+    .filter-bar .sel {
+      margin-bottom: 0;
+    }
+
     .btn {
       border: none;
       border-radius: 11px;
@@ -320,7 +332,7 @@
     <div class="card" style="width:100%;max-width:340px;margin:0;text-align:center;">
       <div class="card-title" style="font-size:16px;">SafeZone Admin PIN</div>
       <div class="muted-sm" style="margin-bottom:12px;">Admin PIN ရိုက်ထည့်ပါ</div>
-      <input type="password" id="adminPinInput" class="inp" placeholder="••••" style="text-align:center;letter-spacing:4px;" />
+      <input type="password" id="adminPinInput" class="inp" placeholder="••••" style="text-align:center;letter-spacing:4px;" onkeydown="if(event.key==='Enter')unlockAdminPin()" />
       <button type="button" class="btn btn-primary" onclick="unlockAdminPin()">Unlock</button>
     </div>
   </div>
@@ -371,6 +383,22 @@
       <button type="button" class="tab-btn" id="tab-noti" onclick="switchTab('noti')" data-at="tabNoti">Noti/News</button>
       <button type="button" class="tab-btn" id="tab-giveaway" onclick="switchTab('giveaway')" data-at="tabGiveaway">Giveaway</button>
       <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')" data-at="tabUsers">Users</button>
+    </div>
+
+    <!-- Order Search & Payment Filter (Controls Pending & Done Lists) -->
+    <div class="filter-bar">
+      <input
+        type="text"
+        id="adminOrderSearchInput"
+        class="inp"
+        placeholder="Order ID, Player ID, IGN, Phone ဖြင့် ရှာရန်..."
+        oninput="renderOrders()"
+      />
+      <select id="adminPayFilterSelect" class="sel" onchange="renderOrders()">
+        <option value="ALL">All Pay</option>
+        <option value="KBZPay">KBZPay</option>
+        <option value="WavePay">WavePay</option>
+      </select>
     </div>
 
     <!-- ==================== TAB 1: PENDING ORDERS ==================== -->
@@ -639,6 +667,19 @@
     let newsImageDraft = "";
     let gwImageDraft = "";
 
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(val) {
+      return escapeHtml(val).replace(/`/g, "&#96;");
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       if (!el) return;
@@ -806,29 +847,51 @@
       if (img) img.src = "";
     }
 
+    function handleReceiptThumbClick(el) {
+      if (!el) return;
+      const orderId = el.getAttribute("data-order-id") || "";
+      const payMethod = el.getAttribute("data-pay") || "Payment";
+      openAdminReceiptModal(orderId, payMethod, el.currentSrc || el.src || "");
+    }
+
     function renderReceiptBlock(o) {
       const src = getOrderReceiptSrc(o);
-      const pay = o?.pay || "KBZPay";
+      const pay = String(o?.pay || "KBZPay");
       if (!src) {
-        return `<div class="receipt-box" style="color:var(--red); font-size:12px;">⚠️ ${pay} ပြေစာပုံ မပါရှိပါ</div>`;
+        return `<div class="receipt-box" style="color:var(--red); font-size:12px;">⚠️ ${escapeHtml(pay)} ပြေစာပုံ မပါရှိပါ</div>`;
       }
       return `
         <div class="receipt-box">
           <div style="font-size:12px; color:var(--teal); font-weight:800;">
-            🧾 ${pay} ပြေစာ (နှိပ်၍ ကြီးကြည့်ပါ)
+            🧾 ${escapeHtml(pay)} ပြေစာ (နှိပ်၍ ကြီးကြည့်ပါ)
           </div>
           <img
-            src="${src}"
-            alt="${pay} Receipt"
+            src="${escapeAttr(src)}"
+            alt="${escapeAttr(pay)} Receipt"
             class="receipt-thumb"
-            onclick='openAdminReceiptModal(${JSON.stringify(String(o.id || ""))}, ${JSON.stringify(String(pay))}, this.src)'
+            data-order-id="${escapeAttr(o.id || "")}"
+            data-pay="${escapeAttr(pay)}"
+            onclick="handleReceiptThumbClick(this)"
           />
         </div>
       `;
     }
 
+    function resolveOrderStorageKey(orderId) {
+      if (ordersMap && Object.prototype.hasOwnProperty.call(ordersMap, orderId)) {
+        return orderId;
+      }
+      for (const [k, v] of Object.entries(ordersMap || {})) {
+        if (v && String(v.id || k) === String(orderId)) {
+          return k;
+        }
+      }
+      return orderId;
+    }
+
     async function setOrderStatus(orderId, newStatus) {
-      const o = ordersMap[orderId];
+      const storageKey = resolveOrderStorageKey(orderId);
+      const o = ordersMap[storageKey] || ordersMap[orderId];
       if (!o) return;
       const reasonEl = document.getElementById("rejectReason_" + orderId);
       const reason = reasonEl ? reasonEl.value.trim() : "";
@@ -839,10 +902,10 @@
         rejectReason: newStatus === "Rejected" ? reason : "",
         updatedAt: nowTs
       };
-      ordersMap[orderId] = updated;
+      ordersMap[storageKey] = updated;
       renderOrders();
       try {
-        await fbPatch(`/orders/${encodeURIComponent(orderId)}`, {
+        await fbPatch(`/orders/${encodeURIComponent(storageKey)}`, {
           status: newStatus,
           rejectReason: newStatus === "Rejected" ? reason : "",
           updatedAt: nowTs
@@ -853,19 +916,50 @@
       }
     }
 
+    function matchesOrderFilter(o, queryRaw, payFilterRaw) {
+      const payFilter = String(payFilterRaw || "ALL").toUpperCase();
+      const payVal = String(o.pay || "KBZPay").toUpperCase();
+      if (payFilter !== "ALL" && !payVal.includes(payFilter)) {
+        return false;
+      }
+      const q = String(queryRaw || "").trim().toLowerCase();
+      if (!q) return true;
+      const hay = [
+        o.id,
+        o.game,
+        o.server,
+        o.acct,
+        o.ign,
+        o.buyer,
+        o.phone,
+        o.pkg,
+        o.pay,
+        o.status
+      ]
+        .map(x => String(x || "").toLowerCase())
+        .join(" ");
+      return hay.includes(q);
+    }
+
     function renderOrders() {
       const pendingBox = document.getElementById("pendingOrdersBox");
       const doneBox = document.getElementById("doneOrdersBox");
       if (!pendingBox || !doneBox) return;
 
       const dict = ADMIN_TEXT[adminLang] || ADMIN_TEXT.MM;
+      const searchQ = document.getElementById("adminOrderSearchInput")?.value || "";
+      const payFilter = document.getElementById("adminPayFilterSelect")?.value || "ALL";
+
       const entries = Object.entries(ordersMap || {})
         .map(([k, v]) => ({ id: v?.id || k, ...v }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      const pendingList = entries.filter(o => String(o.status || "Pending").toLowerCase() === "pending");
-      const doneList = entries.filter(o => String(o.status || "Pending").toLowerCase() !== "pending");
+      const allPending = entries.filter(o => String(o.status || "Pending").toLowerCase() === "pending");
+      const allDone = entries.filter(o => String(o.status || "Pending").toLowerCase() !== "pending");
       const confirmedList = entries.filter(o => String(o.status || "").toLowerCase() === "confirmed");
+
+      const pendingList = allPending.filter(o => matchesOrderFilter(o, searchQ, payFilter));
+      const doneList = allDone.filter(o => matchesOrderFilter(o, searchQ, payFilter));
 
       let totalCost = 0;
       let totalProfit = 0;
@@ -875,7 +969,7 @@
         totalProfit += cp.profit;
       });
 
-      document.getElementById("kpiPendingCount").textContent = pendingList.length;
+      document.getElementById("kpiPendingCount").textContent = allPending.length;
       document.getElementById("kpiConfirmedCount").textContent = confirmedList.length;
       document.getElementById("kpiTotalCost").textContent = formatMmk(totalCost);
       document.getElementById("kpiTotalProfit").textContent = formatMmk(totalProfit);
@@ -887,28 +981,29 @@
           const cp = getOrderCostAndProfit(o);
           const payStr = String(o.pay || "KBZPay");
           const isWave = payStr.toLowerCase().includes("wave");
+          const safeId = escapeAttr(o.id);
           return `
             <div class="item-row">
               <div class="item-top">
                 <div>
-                  <strong>#${o.id}</strong> · <strong>${o.game || "MLBB"}</strong> (${o.server || "-"})
-                  <span class="pay-badge ${isWave ? "wave" : ""}">${payStr}</span>
+                  <strong>#${escapeHtml(o.id)}</strong> · <strong>${escapeHtml(o.game || "MLBB")}</strong> (${escapeHtml(o.server || "-")})
+                  <span class="pay-badge ${isWave ? "wave" : ""}">${escapeHtml(payStr)}</span>
                 </div>
-                <span class="badge b-pending">${o.status || "Pending"}</span>
+                <span class="badge b-pending">${escapeHtml(o.status || "Pending")}</span>
               </div>
-              <div style="font-size:13px;">x${o.qty || 1} <strong>${o.pkg || "-"}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
-              <div class="muted-sm" style="margin-top:4px;">Buyer: ${o.buyer || "Guest"} · ID: ${o.acct || "-"} · IGN: ${o.ign || "-"}</div>
-              <div class="muted-sm" style="margin-top:2px;">${o.time || ""}</div>
+              <div style="font-size:13px;">x${escapeHtml(o.qty || 1)} <strong>${escapeHtml(o.pkg || "-")}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
+              <div class="muted-sm" style="margin-top:4px;">Buyer: ${escapeHtml(o.buyer || "Guest")} · ID: ${escapeHtml(o.acct || "-")} · IGN: ${escapeHtml(o.ign || "-")}</div>
+              <div class="muted-sm" style="margin-top:2px;">${escapeHtml(o.time || "")}</div>
               <div class="finance-line">
                 <span>${dict.sellPrice}: <span class="gold">${formatMmk(o.total)}</span></span>
                 <span>${dict.costPrice}: <span class="teal">${formatMmk(cp.totalCost)}</span></span>
                 <span>${dict.profitAmt}: <span class="green">${formatMmk(cp.profit)}</span></span>
               </div>
               ${renderReceiptBlock(o)}
-              <input type="text" id="rejectReason_${o.id}" class="mini-note-inp" placeholder="Reject reason (optional)" value="${o.rejectReason || ""}" />
+              <input type="text" id="rejectReason_${safeId}" class="mini-note-inp" placeholder="Reject reason (optional)" value="${escapeAttr(o.rejectReason || "")}" />
               <div class="actions-row">
-                <button type="button" class="btn btn-ok" onclick="setOrderStatus('${o.id}', 'Confirmed')">✓ Confirm</button>
-                <button type="button" class="btn btn-del" onclick="setOrderStatus('${o.id}', 'Rejected')">✕ Reject</button>
+                <button type="button" class="btn btn-ok" onclick="setOrderStatus('${safeId}', 'Confirmed')">✓ Confirm</button>
+                <button type="button" class="btn btn-del" onclick="setOrderStatus('${safeId}', 'Rejected')">✕ Reject</button>
               </div>
             </div>
           `;
@@ -925,19 +1020,20 @@
           const cp = getOrderCostAndProfit(o);
           const payStr = String(o.pay || "KBZPay");
           const isWave = payStr.toLowerCase().includes("wave");
+          const safeId = escapeAttr(o.id);
           return `
             <div class="item-row">
               <div class="item-top">
                 <div>
-                  <strong>#${o.id}</strong> · <strong>${o.game || "MLBB"}</strong> (${o.server || "-"})
-                  <span class="pay-badge ${isWave ? "wave" : ""}">${payStr}</span>
+                  <strong>#${escapeHtml(o.id)}</strong> · <strong>${escapeHtml(o.game || "MLBB")}</strong> (${escapeHtml(o.server || "-")})
+                  <span class="pay-badge ${isWave ? "wave" : ""}">${escapeHtml(payStr)}</span>
                 </div>
-                <span class="badge ${bClass}">${st}</span>
+                <span class="badge ${bClass}">${escapeHtml(st)}</span>
               </div>
-              <div style="font-size:13px;">x${o.qty || 1} <strong>${o.pkg || "-"}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
-              <div class="muted-sm" style="margin-top:4px;">Buyer: ${o.buyer || "Guest"} · ID: ${o.acct || "-"} · IGN: ${o.ign || "-"}</div>
-              <div class="muted-sm" style="margin-top:2px;">${o.time || ""}</div>
-              ${o.rejectReason ? `<div style="font-size:12px; color:var(--red); margin-top:4px;">Reason: ${o.rejectReason}</div>` : ""}
+              <div style="font-size:13px;">x${escapeHtml(o.qty || 1)} <strong>${escapeHtml(o.pkg || "-")}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
+              <div class="muted-sm" style="margin-top:4px;">Buyer: ${escapeHtml(o.buyer || "Guest")} · ID: ${escapeHtml(o.acct || "-")} · IGN: ${escapeHtml(o.ign || "-")}</div>
+              <div class="muted-sm" style="margin-top:2px;">${escapeHtml(o.time || "")}</div>
+              ${o.rejectReason ? `<div style="font-size:12px; color:var(--red); margin-top:4px;">Reason: ${escapeHtml(o.rejectReason)}</div>` : ""}
               <div class="finance-line">
                 <span>${dict.sellPrice}: <span class="gold">${formatMmk(o.total)}</span></span>
                 <span>${dict.costPrice}: <span class="teal">${formatMmk(cp.totalCost)}</span></span>
@@ -945,7 +1041,7 @@
               </div>
               ${renderReceiptBlock(o)}
               <div class="actions-row">
-                <button type="button" class="btn btn-warn" onclick="setOrderStatus('${o.id}', 'Pending')">↺ Move to Pending</button>
+                <button type="button" class="btn btn-warn" onclick="setOrderStatus('${safeId}', 'Pending')">↺ Move to Pending</button>
               </div>
             </div>
           `;
@@ -1069,10 +1165,10 @@
       box.innerHTML = list.map(([id, n]) => `
         <div class="item-row">
           <div class="item-top">
-            <strong>${n.title} <span class="badge b-confirmed">${n.tag || "New"}</span></strong>
-            <button type="button" class="btn btn-del" onclick="deleteInboxNotice('${id}')">Delete</button>
+            <strong>${escapeHtml(n.title)} <span class="badge b-confirmed">${escapeHtml(n.tag || "New")}</span></strong>
+            <button type="button" class="btn btn-del" onclick="deleteInboxNotice('${escapeAttr(id)}')">Delete</button>
           </div>
-          <div class="muted-sm">${n.body}</div>
+          <div class="muted-sm">${escapeHtml(n.body)}</div>
         </div>
       `).join("");
     }
@@ -1131,11 +1227,11 @@
       box.innerHTML = list.map(([id, g]) => `
         <div class="item-row">
           <div class="item-top">
-            <strong>${g.badge || "UPDATE"} · ${g.title || "(Image Update)"}</strong>
-            <button type="button" class="btn btn-del" onclick="deleteGameNewsItem('${id}')">Delete</button>
+            <strong>${escapeHtml(g.badge || "UPDATE")} · ${escapeHtml(g.title || "(Image Update)")}</strong>
+            <button type="button" class="btn btn-del" onclick="deleteGameNewsItem('${escapeAttr(id)}')">Delete</button>
           </div>
-          ${g.imageUrl ? `<img src="${g.imageUrl}" class="thumb-preview" alt="News" />` : ""}
-          ${g.desc ? `<div class="muted-sm" style="margin-top:6px;">${g.desc}</div>` : ""}
+          ${g.imageUrl ? `<img src="${escapeAttr(g.imageUrl)}" class="thumb-preview" alt="News" />` : ""}
+          ${g.desc ? `<div class="muted-sm" style="margin-top:6px;">${escapeHtml(g.desc)}</div>` : ""}
         </div>
       `).join("");
     }
@@ -1155,14 +1251,14 @@
         return `
           <div class="item-row">
             <div class="item-top">
-              <strong>${gw.title}</strong>
+              <strong>${escapeHtml(gw.title)}</strong>
               <span class="badge ${isEnded ? "b-rejected" : "b-confirmed"}">${isEnded ? "Ended" : "Active"}</span>
             </div>
-            ${gw.imageUrl ? `<img src="${gw.imageUrl}" class="thumb-preview" alt="Giveaway" />` : ""}
-            <div class="muted-sm" style="margin-top:6px;">${gw.subtitle || ""}</div>
-            <div class="muted-sm" style="margin-top:4px;">Start: ${gw.startDate || "-"} | End: ${gw.endDate || "-"}</div>
+            ${gw.imageUrl ? `<img src="${escapeAttr(gw.imageUrl)}" class="thumb-preview" alt="Giveaway" />` : ""}
+            <div class="muted-sm" style="margin-top:6px;">${escapeHtml(gw.subtitle || "")}</div>
+            <div class="muted-sm" style="margin-top:4px;">Start: ${escapeHtml(gw.startDate || "-")} | End: ${escapeHtml(gw.endDate || "-")}</div>
             <div class="actions-row">
-              <button type="button" class="btn btn-del" onclick="deleteGiveaway('${id}')">Delete</button>
+              <button type="button" class="btn btn-del" onclick="deleteGiveaway('${escapeAttr(id)}')">Delete</button>
             </div>
           </div>
         `;
@@ -1234,13 +1330,13 @@
         return `
           <div class="item-row">
             <div class="item-top">
-              <strong>${u.name || "Player"} (${u.phone || "-"})</strong>
+              <strong>${escapeHtml(u.name || "Player")} (${escapeHtml(u.phone || "-")})</strong>
               <span class="badge ${isBanned ? "b-rejected" : "b-confirmed"}">${isBanned ? "Banned" : "Active"}</span>
             </div>
             <div class="actions-row">
               ${isBanned
-                ? `<button type="button" class="btn btn-ok" onclick="unbanKey('${key}')">Unban</button>`
-                : `<button type="button" class="btn btn-del" onclick="banKey('${key}', '${u.phone}')">Ban</button>`
+                ? `<button type="button" class="btn btn-ok" onclick="unbanKey('${escapeAttr(key)}')">Unban</button>`
+                : `<button type="button" class="btn btn-del" onclick="banKey('${escapeAttr(key)}', '${escapeAttr(u.phone || "")}')">Ban</button>`
               }
             </div>
           </div>
