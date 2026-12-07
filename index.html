@@ -786,15 +786,14 @@
       `;
     }
 
-    function renderOrders() {
+        function renderOrders() {
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.id && activeEl.id.startsWith("rejReason_")) {
+        return;
+      }
+
       const pendingBox = document.getElementById("pendingOrdersBox");
       const doneBox = document.getElementById("doneOrdersBox");
-
-      const activeEl = document.activeElement;
-      const focusedId = activeEl && activeEl.id && activeEl.id.startsWith("rejReason_")
-        ? activeEl.id
-        : null;
-      const focusedValue = focusedId ? activeEl.value : "";
 
       const allList = Object.values(ordersMap || {})
         .filter(Boolean)
@@ -820,14 +819,6 @@
           doneBox.innerHTML = doneList.map(o => renderOrderCardHtml(o, false)).join("");
         }
       }
-
-      if (focusedId) {
-        const restoredEl = document.getElementById(focusedId);
-        if (restoredEl) {
-          restoredEl.value = focusedValue;
-          restoredEl.focus();
-        }
-      }
     }
 
     async function setOrderStatus(orderId, status) {
@@ -850,7 +841,7 @@
       } catch (e) {}
     }
     
-        
+    
     
 
     async function deleteOrderRecord(orderId) {
