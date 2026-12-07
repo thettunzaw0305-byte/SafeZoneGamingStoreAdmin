@@ -211,7 +211,6 @@
     }
     .mini-note-inp:focus { border-color: var(--purple-bright); }
 
-    
     .muted-sm { font-size: 12px; color: var(--muted); line-height: 1.5; }
 
     .gold { color: var(--gold); font-weight: 800; }
@@ -256,7 +255,7 @@
       <button type="button" class="btn btn-primary" onclick="unlockAdminPin()">Unlock</button>
     </div>
   </div>
-  
+
   <header class="topbar">
     <div class="brand">SafeZone <span>Admin</span></div>
     <div class="top-right">
@@ -455,7 +454,7 @@
         if (g) g.classList.add("hidden");
       });
     }
-    
+
     const ADMIN_TEXT = {
       MM: {
         pendingLbl: "Pending ကျန်ခုရေ",
@@ -562,6 +561,7 @@
 
     function showToast(msg) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       setTimeout(() => el.classList.remove("show"), 2000);
@@ -728,7 +728,7 @@
       document.getElementById("kpiTotalProfit").textContent = formatMmk(confirmedProfit);
     }
 
-        function copyOrderAccount(text) {
+    function copyOrderAccount(text) {
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast("Copied: " + text)).catch(() => {});
@@ -786,7 +786,7 @@
       `;
     }
 
-        function renderOrders() {
+    function renderOrders() {
       const activeEl = document.activeElement;
       if (activeEl && activeEl.id && activeEl.id.startsWith("rejReason_")) {
         return;
@@ -840,9 +840,6 @@
         await fbPatch(`/orders/${orderId}`, { status, rejectReason, updatedAt });
       } catch (e) {}
     }
-    
-    
-    
 
     async function deleteOrderRecord(orderId) {
       if (!ordersMap[orderId]) return;
@@ -853,7 +850,6 @@
       renderOrders();
       showToast("Order deleted");
     }
-    
 
     function readImageFileToDataUrl(file, callback) {
       if (!file) return;
@@ -1049,6 +1045,7 @@
 
     function renderGiveaways() {
       const box = document.getElementById("giveawayListBox");
+      if (!box) return;
       const entries = Object.entries(giveawaysMap || {});
       if (!entries.length) {
         box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Giveaway မရှိသေးပါ။" : "No Giveaway yet."}</div>`;
@@ -1129,6 +1126,7 @@
 
     function renderUsersAndBan() {
       const box = document.getElementById("usersListBox");
+      if (!box) return;
       const users = Object.values(usersMap || {}).filter(Boolean);
       if (!users.length) {
         box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Registered User မရှိသေးပါ။" : "No registered users."}</div>`;
@@ -1180,6 +1178,7 @@
       await banKey(key, norm);
       document.getElementById("banPhoneInput").value = "";
     }
+
     async function syncAdminData() {
       const activeEl = document.activeElement;
       const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
@@ -1233,8 +1232,6 @@
     startAdminStream();
     setInterval(syncAdminData, 2000);
     setInterval(renderGiveaways, 10000);
-    
-    
   </script>
 </body>
 </html>
