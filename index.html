@@ -149,9 +149,9 @@
 
     .filter-bar {
       display: grid;
-      grid-template-columns: 1fr 140px;
+      grid-template-columns: 1fr 136px;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .filter-bar .inp,
@@ -357,7 +357,7 @@
   </header>
 
   <div class="wrap">
-    <!-- ==================== ORDER & PROFIT SUMMARY ==================== -->
+    <!-- ==================== ORDER, CUSTOMER & PROFIT SUMMARY ==================== -->
     <div class="kpi-grid">
       <div class="kpi-box">
         <div class="kpi-lbl" data-at="pendingLbl">Pending လုပ်ရမည့်ခုရေ</div>
@@ -375,6 +375,10 @@
         <div class="kpi-lbl" data-at="profitLbl">စုစုပေါင်း အမြတ် (Sheet)</div>
         <div class="kpi-val" style="color: var(--green);" id="kpiTotalProfit">0 MMK</div>
       </div>
+      <div class="kpi-box" style="grid-column: span 2;">
+        <div class="kpi-lbl" data-at="customersLbl">Customer အသုံးပြုသူ စုစုပေါင်း (Users + Order Buyers)</div>
+        <div class="kpi-val" style="color: var(--gold);" id="kpiCustomerCount">0</div>
+      </div>
     </div>
 
     <div class="tabs">
@@ -385,8 +389,8 @@
       <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')" data-at="tabUsers">Users</button>
     </div>
 
-    <!-- Order Search & Payment Filter (Controls Pending & Done Lists) -->
-    <div class="filter-bar">
+    <!-- Search Box & Payment Filter -->
+    <div id="orderFilterBar" class="filter-bar">
       <input
         type="text"
         id="adminOrderSearchInput"
@@ -535,7 +539,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title" data-at="regUsersTitle">Registered Users</div>
+        <div class="card-title" data-at="regUsersTitle">Registered Users & Customer Activity</div>
         <div id="usersListBox"><div class="muted-sm">Loading users...</div></div>
       </div>
     </div>
@@ -545,6 +549,9 @@
     const FIREBASE_DB_URL = "https://safezone-store-default-rtdb.asia-southeast1.firebasedatabase.app";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7KisnEu-HMQwldWqd7iPPwBUTUX1B1Kl7VzsA4OpfLTmoJLWA7Uf1vw2gj-uNEW3B4En4wyiQ1nBW/pub?gid=0&single=true&output=csv";
     const ADMIN_PIN_CODE = "8526";
+
+    // Google Sheet မှာ 'profit' column ရှိရင် Sheet က အမြတ်ကို တိုက်ရိုက်သုံးမလား (true)၊ ရောင်းဈေး-အရင်း တွက်မလား (false)
+    const USE_DIRECT_SHEET_PROFIT = true;
 
     function unlockAdminPin() {
       const val = (document.getElementById("adminPinInput").value || "").trim();
@@ -569,6 +576,7 @@
         confirmedLbl: "Confirm ပြီးခုရေ",
         costLbl: "စုစုပေါင်း အရင်း (Sheet)",
         profitLbl: "စုစုပေါင်း အမြတ် (Sheet)",
+        customersLbl: "Customer အသုံးပြုသူ စုစုပေါင်း",
         tabOrders: "Pending",
         tabDone: "Done",
         tabNoti: "Noti/News",
@@ -603,7 +611,7 @@
         pubGwListTitle: "တင်ထားသော Giveaway များ",
         banCardTitle: "ဖုန်းနံပါတ် Ban / Unban လုပ်ရန်",
         banBtn: "ဖုန်းနံပါတ် Ban မည်",
-        regUsersTitle: "မှတ်ပုံတင်ထားသော အကောင့်များ",
+        regUsersTitle: "Customer အသုံးပြုသူ စာရင်း",
         sellPrice: "ရောင်းဈေး",
         costPrice: "အရင်း",
         profitAmt: "အမြတ်"
@@ -613,6 +621,7 @@
         confirmedLbl: "Confirmed Orders",
         costLbl: "Total Cost (Sheet)",
         profitLbl: "Net Profit (Sheet)",
+        customersLbl: "Total Active Customers",
         tabOrders: "Pending",
         tabDone: "Done",
         tabNoti: "Noti/News",
@@ -647,7 +656,7 @@
         pubGwListTitle: "Published Giveaways",
         banCardTitle: "Ban / Unban Phone Number",
         banBtn: "Ban Phone Number",
-        regUsersTitle: "Registered Users",
+        regUsersTitle: "Customer Users & Order Activity",
         sellPrice: "Sell",
         costPrice: "Cost",
         profitAmt: "Profit"
@@ -747,10 +756,15 @@
           const game = (cols[gIdx] || "").toUpperCase().includes("PUBG") ? "PUBG" : "MLBB";
           const pkg = (cols[pIdx] || "").trim().toLowerCase();
           const cost = parseFloat((cols[cIdx] || "0").replace(/,/g, "")) || 0;
-          const rawPr = prIdx >= 0 && cols[prIdx] !== "" ? parseFloat(cols[prIdx]) : NaN;
+          const hasExplicitProfit = prIdx >= 0 && cols[prIdx] !== undefined && String(cols[prIdx]).trim() !== "";
+          const rawPr = hasExplicitProfit ? parseFloat(String(cols[prIdx]).replace(/,/g, "")) : NaN;
           if (!pkg || cost <= 0) continue;
           const profit = !isNaN(rawPr) ? rawPr : calcDefaultProfit(cost);
-          map[`${game}::${pkg}`] = { cost, profit };
+          map[`${game}::${pkg}`] = {
+            cost,
+            profit,
+            hasExplicitProfit: !isNaN(rawPr)
+          };
         }
         sheetPriceLookup = map;
         renderOrders();
@@ -764,10 +778,59 @@
       const found = sheetPriceLookup[key];
       if (found) {
         const totalCost = found.cost * qty;
-        const profit = totalSell - totalCost;
+        const profit = (USE_DIRECT_SHEET_PROFIT && found.hasExplicitProfit)
+          ? found.profit * qty
+          : (totalSell - totalCost);
         return { totalCost, profit };
       }
       return { totalCost: 0, profit: 0 };
+    }
+
+    function getAllCustomerSummary() {
+      const map = new Map();
+
+      Object.entries(usersMap || {}).forEach(([k, u]) => {
+        if (!u || typeof u !== "object") return;
+        const rawPhone = u.phone || k;
+        const pKey = phoneKey(rawPhone) || String(k);
+        if (!pKey) return;
+        map.set(pKey, {
+          key: pKey,
+          name: u.name || u.buyer || "Customer",
+          phone: normalizePhone(rawPhone) || rawPhone || "-",
+          orderCount: 0,
+          confirmedCount: 0,
+          totalSpent: 0,
+          source: "Registered"
+        });
+      });
+
+      Object.values(ordersMap || {}).forEach(o => {
+        if (!o || typeof o !== "object") return;
+        const rawPhone = o.phone || o.buyerPhone || "";
+        const pKey = phoneKey(rawPhone) || (o.buyer ? `buyer:${String(o.buyer).trim().toLowerCase()}` : "");
+        if (!pKey) return;
+        const prev = map.get(pKey) || {
+          key: pKey,
+          name: o.buyer || "Guest Customer",
+          phone: normalizePhone(rawPhone) || rawPhone || "-",
+          orderCount: 0,
+          confirmedCount: 0,
+          totalSpent: 0,
+          source: "Order"
+        };
+        prev.orderCount += 1;
+        if (String(o.status || "").toLowerCase() === "confirmed") {
+          prev.confirmedCount += 1;
+          prev.totalSpent += Number(o.total || 0);
+        }
+        if (o.buyer && prev.name === "Guest Customer") {
+          prev.name = o.buyer;
+        }
+        map.set(pKey, prev);
+      });
+
+      return Array.from(map.values()).sort((a, b) => b.orderCount - a.orderCount);
     }
 
     function applyAdminLang(lang) {
@@ -780,6 +843,7 @@
       });
       document.getElementById("adminLangBtn").textContent = adminLang === "MM" ? "MM / EN" : "EN / MM";
       renderOrders();
+      renderUsersAndBan();
     }
 
     function toggleAdminLang() {
@@ -823,6 +887,10 @@
         document.getElementById("tab-" + t).classList.toggle("active", t === tab);
         document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
       });
+      const filterBar = document.getElementById("orderFilterBar");
+      if (filterBar) {
+        filterBar.classList.toggle("hidden", !(tab === "orders" || tab === "done"));
+      }
     }
 
     function getOrderReceiptSrc(o) {
@@ -969,10 +1037,14 @@
         totalProfit += cp.profit;
       });
 
+      const allCustomers = getAllCustomerSummary();
+
       document.getElementById("kpiPendingCount").textContent = allPending.length;
       document.getElementById("kpiConfirmedCount").textContent = confirmedList.length;
       document.getElementById("kpiTotalCost").textContent = formatMmk(totalCost);
       document.getElementById("kpiTotalProfit").textContent = formatMmk(totalProfit);
+      const custKpi = document.getElementById("kpiCustomerCount");
+      if (custKpi) custKpi.textContent = `${allCustomers.length} Users`;
 
       if (!pendingList.length) {
         pendingBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Pending Order မရှိပါ။" : "No pending orders."}</div>`;
@@ -1319,26 +1391,39 @@
     function renderUsersAndBan() {
       const box = document.getElementById("usersListBox");
       if (!box) return;
-      const users = Object.values(usersMap || {}).filter(Boolean);
-      if (!users.length) {
-        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Registered User မရှိသေးပါ။" : "No registered users."}</div>`;
+      const customers = getAllCustomerSummary();
+      if (!customers.length) {
+        box.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Customer အသုံးပြုသူ မရှိသေးပါ။" : "No customer users yet."}</div>`;
         return;
       }
-      box.innerHTML = users.map(u => {
-        const key = phoneKey(u.phone);
-        const isBanned = !!(bannedMap && bannedMap[key]);
+
+      const headerSummary = `
+        <div class="muted-sm" style="margin-bottom:10px;">
+          ${adminLang === "MM" ? "စုစုပေါင်း Customer လူဦးရေ" : "Total Customers"}:
+          <span class="gold">${customers.length}</span>
+        </div>
+      `;
+
+      box.innerHTML = headerSummary + customers.map(c => {
+        const cleanDigits = phoneKey(c.phone);
+        const isBanned = !!(cleanDigits && bannedMap && bannedMap[cleanDigits]);
         return `
           <div class="item-row">
             <div class="item-top">
-              <strong>${escapeHtml(u.name || "Player")} (${escapeHtml(u.phone || "-")})</strong>
+              <strong>${escapeHtml(c.name)} (${escapeHtml(c.phone)})</strong>
               <span class="badge ${isBanned ? "b-rejected" : "b-confirmed"}">${isBanned ? "Banned" : "Active"}</span>
             </div>
-            <div class="actions-row">
-              ${isBanned
-                ? `<button type="button" class="btn btn-ok" onclick="unbanKey('${escapeAttr(key)}')">Unban</button>`
-                : `<button type="button" class="btn btn-del" onclick="banKey('${escapeAttr(key)}', '${escapeAttr(u.phone || "")}')">Ban</button>`
-              }
+            <div class="muted-sm">
+              Orders: <span class="gold">${c.orderCount}</span> · Confirmed: <span class="green">${c.confirmedCount}</span> · Spent: <span class="teal">${formatMmk(c.totalSpent)}</span>
             </div>
+            ${cleanDigits ? `
+              <div class="actions-row">
+                ${isBanned
+                  ? `<button type="button" class="btn btn-ok" onclick="unbanKey('${escapeAttr(cleanDigits)}')">Unban</button>`
+                  : `<button type="button" class="btn btn-del" onclick="banKey('${escapeAttr(cleanDigits)}', '${escapeAttr(c.phone)}')">Ban</button>`
+                }
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("");
