@@ -335,6 +335,7 @@
     let newsImageDraft = "";
     let gwImageDraft = "";
     let isSyncing = false;
+    const __szStatusLock = {};
 
     function loadJsonStorage(key, fallback) {
       try {
@@ -488,10 +489,30 @@
         const data = await res.json();
 
         if (data.orders && typeof data.orders === "object") {
+          const now = Date.now();
           Object.entries(data.orders).forEach(([id, ro]) => {
             if (!ro || typeof ro !== "object") return;
             const local = ordersMap[id] || {};
-            ordersMap[id] = { ...local, ...ro, id };
+            const lock = __szStatusLock[id];
+            const normReason = ro.rejectReason || ro.reason || "";
+            if (lock && now < lock.until) {
+              ordersMap[id] = {
+                ...local,
+                ...ro,
+                id,
+                status: lock.status,
+                rejectReason: lock.rejectReason,
+                reason: lock.rejectReason
+              };
+            } else {
+              ordersMap[id] = {
+                ...local,
+                ...ro,
+                id,
+                rejectReason: normReason,
+                reason: normReason
+              };
+            }
           });
           saveJsonStorage(STORAGE_KEYS.orders, ordersMap);
         }
@@ -544,17 +565,27 @@
       }
       ord.status = status;
       ord.rejectReason = rejectReason;
+      ord.reason = rejectReason;
       ord.updatedAt = Date.now();
+      __szStatusLock[id] = {
+        status,
+        rejectReason,
+        until: Date.now() + 15000
+      };
       saveJsonStorage(STORAGE_KEYS.orders, ordersMap);
       renderOrders();
       showToast(`Order #${id} → ${status}`);
 
-      await pushToAppsScript({
+      const ok = await pushToAppsScript({
         action: "updateOrderStatus",
         id,
         status,
-        rejectReason
+        rejectReason,
+        reason: rejectReason
       });
+      if (ok) {
+        setTimeout(() => { delete __szStatusLock[id]; }, 3000);
+      }
     }
 
     function renderOrders() {
@@ -599,6 +630,7 @@
         const pKey = phoneKey(o.ownerPhone || o.buyer);
         const isBanned = pKey && bannedMap[pKey];
         const receiptSrc = o.receipt || o.screenshot || "";
+        const reasonText = o.rejectReason || o.reason || "";
 
         return `
           <div class="item-row">
@@ -610,7 +642,7 @@
             <div class="muted-sm">Package: <strong>x${o.qty || 1} ${escapeHtml(o.pkg)}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
             <div class="muted-sm">ID: <strong>${escapeHtml(o.acct)}</strong> · IGN: <strong>${escapeHtml(o.ign)}</strong> · ${escapeHtml(o.pay)}</div>
             <div class="muted-sm">${escapeHtml(o.time || "")}</div>
-            ${o.rejectReason ? `<div class="muted-sm" style="color:#fb7185;">Reason: ${escapeHtml(o.rejectReason)}</div>` : ""}
+            ${reasonText ? `<div class="muted-sm" style="color:#fb7185;">Reason: ${escapeHtml(reasonText)}</div>` : ""}
             <div class="actions-row">
               ${receiptSrc ? `<button type="button" class="btn btn-sub" onclick="openAdminReceiptModal('${escapeAttr(receiptSrc)}', 'Order #${escapeAttr(o.id)} Receipt')">🖼️ Receipt</button>` : ""}
               ${stLow !== "confirmed" ? `<button type="button" class="btn btn-ok" onclick="setOrderStatus('${escapeAttr(o.id)}', 'Confirmed')">✓ Confirm</button>` : ""}
