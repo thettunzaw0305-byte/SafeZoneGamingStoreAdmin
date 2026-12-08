@@ -2,609 +2,339 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeZone Admin Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SafeZone Admin Dashboard</title>
   <style>
     :root {
-      --bg: #0f091a;
-      --card: #1a112b;
-      --card-2: #24183b;
+      --bg: #0b0713;
+      --card: #161024;
+      --card-2: #1f1633;
       --text: #f8fafc;
       --muted: #a79ec2;
-      --line: rgba(168, 85, 247, 0.25);
+      --line: rgba(168, 85, 247, 0.24);
       --purple: #9333ea;
       --purple-bright: #c084fc;
+      --gold: #facc15;
       --green: #22c55e;
       --red: #f43f5e;
-      --gold: #facc15;
       --teal: #2dd4bf;
-      --input-bg: #120b20;
+      --input-bg: #110b1d;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
+    body {
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      max-width: 100%;
-      overflow-x: hidden;
-      padding-bottom: 60px;
+      padding-bottom: 40px;
     }
-
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(18, 11, 32, 0.94);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 10, 26, 0.94); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      padding: 12px 14px; margin: -14px -14px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-
-    .brand { font-size: 16px; font-weight: 800; }
-    .brand span { color: var(--purple-bright); }
-
-    .top-right { display: flex; align-items: center; gap: 8px; }
-
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; }
+    .sync-pill {
+      font-size: 11px; font-weight: 800; color: var(--teal);
+      background: rgba(45, 212, 191, 0.12); border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 4px 9px; border-radius: 999px;
+    }
     .lang-btn {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
+      background: var(--card-2); border: 1px solid var(--line); color: var(--text);
+      border-radius: 10px; padding: 5px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
-
-    .live-pill {
-      background: rgba(34, 197, 94, 0.16);
-      color: var(--green);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
     }
-
-    .wrap { max-width: 820px; width: 100%; margin: 0 auto; padding: 16px; overflow-x: hidden; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+    .stat-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px;
     }
-
-    .kpi-box {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .kpi-lbl { font-size: 11px; color: var(--muted); }
-    .kpi-val { font-size: 17px; font-weight: 800; margin-top: 4px; }
-
+    .stat-lbl { font-size: 10.5px; color: var(--muted); }
+    .stat-val { font-size: 14px; font-weight: 800; margin-top: 3px; }
+    .gold { color: var(--gold); }
+    .green { color: var(--green); }
     .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
       scrollbar-width: none;
-      padding-bottom: 2px;
     }
     .tabs::-webkit-scrollbar { display: none; }
-
     .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--line);
-      color: var(--muted);
-      padding: 8px 13px;
-      border-radius: 11px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex: 0 0 auto;
+      background: var(--card); border: 1px solid var(--line); color: var(--muted);
+      padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      white-space: nowrap; cursor: pointer;
     }
-
     .tab-btn.active {
-      background: rgba(147, 51, 234, 0.22);
-      border-color: var(--purple-bright);
-      color: var(--text);
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .filter-bar .inp {
-      flex: 1;
-      min-width: 190px;
-      margin-bottom: 0;
-    }
-
-    .filter-bar .sel {
-      width: auto;
-      min-width: 130px;
-      margin-bottom: 0;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-    }
-
-    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
-
-    .lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
-
-    .inp, .ta, .sel {
-      width: 100%;
-      max-width: 100%;
-      background: var(--input-bg);
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-size: 13px;
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 520px) {
-      .row-2 { grid-template-columns: 1fr; }
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 11px;
-      border-radius: 999px;
       background: linear-gradient(135deg, var(--purple), #7e22ce);
-      color: #fff;
-      font-size: 13.5px;
+      border-color: var(--purple-bright); color: #fff;
     }
-
-    .btn-ok { background: rgba(34, 197, 94, 0.2); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
-    .btn-no { background: rgba(244, 63, 94, 0.2); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.4); }
-    .btn-del { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
-    .btn-warn { background: rgba(250, 204, 21, 0.18); color: var(--gold); border: 1px solid rgba(250, 204, 21, 0.4); }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
-
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+    .inp, .sel, .txt {
+      width: 100%; background: var(--input-bg); border: 1px solid var(--line);
+      color: var(--text); border-radius: 11px; padding: 9px 11px; font-size: 13px;
+      margin-bottom: 8px; outline: none;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 13px; font-size: 12.5px;
+      font-weight: 800; cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, var(--purple), #7e22ce);
+    }
+    .btn-ok { background: #16a34a; }
+    .btn-del { background: #e11d48; }
+    .btn-sub { background: var(--card-2); border: 1px solid var(--line); color: var(--text); }
     .item-row {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      padding: 12px;
-      margin-bottom: 10px;
-      overflow-wrap: anywhere;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 13px;
+      padding: 11px; margin-bottom: 9px;
     }
-
     .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px;
     }
-
+    .muted-sm { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
     }
-
-    .b-pending { background: rgba(250, 204, 21, 0.16); color: var(--gold); }
-    .b-confirmed { background: rgba(34, 197, 94, 0.18); color: var(--green); }
-    .b-rejected { background: rgba(244, 63, 94, 0.18); color: var(--red); }
-
-    .pay-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 7px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(56, 189, 248, 0.16);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      margin-left: 4px;
-    }
-
-    .pay-badge.wave {
-      background: rgba(250, 204, 21, 0.16);
-      color: #facc15;
-      border-color: rgba(250, 204, 21, 0.35);
-    }
-
-    .receipt-box {
-      margin-top: 10px;
-      padding: 10px;
-      background: var(--input-bg);
-      border: 1px solid var(--line);
-      border-radius: 11px;
-    }
-
-    .receipt-thumb {
-      width: 112px;
-      height: 112px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1.5px solid var(--purple-bright);
-      cursor: pointer;
-      display: block;
-      margin-top: 6px;
-    }
-
-    .receipt-modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.86);
-      z-index: 120;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .receipt-modal-bg.open { display: flex; }
-
-    .receipt-modal-card {
-      max-width: 480px;
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-      text-align: center;
-    }
-
-    .receipt-modal-img {
-      width: 100%;
-      max-height: 75vh;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #0b0614;
-      margin-top: 10px;
-    }
-
-    .finance-line { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 12px; font-weight: 700; }
-
-    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-
-    .mini-note-inp {
-      width: 100%;
-      background: var(--input-bg);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 7px 10px;
-      color: var(--text);
-      font-size: 12px;
-      margin-top: 8px;
-      outline: none;
-    }
-
-    .mini-note-inp:focus { border-color: var(--purple-bright); }
-
-    .muted-sm { font-size: 12px; color: var(--muted); line-height: 1.5; }
-
-    .gold { color: var(--gold); font-weight: 800; }
-    .green { color: var(--green); font-weight: 800; }
-    .teal { color: var(--teal); font-weight: 800; }
-
+    .b-pending { background: rgba(250, 204, 21, 0.16); color: #facc15; }
+    .b-confirmed { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .b-rejected { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
     .thumb-preview {
-      max-width: 140px;
-      max-height: 90px;
-      border-radius: 9px;
-      object-fit: cover;
-      margin-top: 6px;
-      display: block;
+      max-width: 100%; max-height: 140px; border-radius: 10px; margin-top: 6px; border: 1px solid var(--line);
     }
-
-    .sz-inapp-noti {
-      position: fixed;
-      top: 64px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 32px);
-      max-width: 440px;
-      background: #271840;
-      border: 1px solid var(--gold);
-      border-radius: 14px;
-      padding: 12px 14px;
-      z-index: 110;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      cursor: pointer;
+    .lock-overlay {
+      position: fixed; inset: 0; background: rgba(11, 7, 19, 0.96); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
     }
-
-    .sz-inapp-title { font-size: 13px; font-weight: 900; color: var(--gold); }
-    .sz-inapp-body { font-size: 12px; color: var(--text); margin-top: 3px; }
-
+    .lock-box {
+      width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; padding: 20px; text-align: center;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 90;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 16px; text-align: center;
+    }
     .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-100px);
-      background: #7e22ce;
-      color: #fff;
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      z-index: 99;
-      transition: transform 0.22s ease;
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #7e22ce; color: #fff; padding: 9px 18px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 800; z-index: 120; display: none;
     }
-
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show { display: block; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast">Saved!</div>
-  <div id="szInAppNotiBox" class="sz-inapp-noti hidden" onclick="this.classList.add('hidden')">
-    <div id="szInAppNotiTitle" class="sz-inapp-title">New Notification</div>
-    <div id="szInAppNotiBody" class="sz-inapp-body"></div>
-  </div>
+  <div id="toast" class="toast"></div>
 
-  <div id="adminPinGate" style="position:fixed;inset:0;z-index:90;background:#0f091a;display:flex;align-items:center;justify-content:center;padding:20px;">
-    <div class="card" style="width:100%;max-width:340px;margin:0;text-align:center;">
-      <div class="card-title" style="font-size:16px;">SafeZone Admin PIN</div>
-      <div class="muted-sm" style="margin-bottom:12px;">Admin PIN ရိုက်ထည့်ပါ</div>
-      <input type="password" id="adminPinInput" class="inp" placeholder="••••" style="text-align:center;letter-spacing:4px;" onkeydown="if(event.key==='Enter')unlockAdminPin()" />
-      <button type="button" class="btn btn-primary" onclick="unlockAdminPin()">Unlock</button>
+  <div id="adminLockScreen" class="lock-overlay">
+    <div class="lock-box">
+      <img src="./SZGSLogo.png" alt="Logo" style="width:54px; height:54px; border-radius:14px; margin-bottom:10px;" />
+      <h3 style="margin-bottom:6px;">SafeZone Admin</h3>
+      <p class="muted-sm" style="margin-bottom:12px;">Admin PIN ရိုက်ထည့်ပါ</p>
+      <input type="password" id="adminPinInput" inputmode="numeric" class="inp" placeholder="PIN (8526)" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+      <button type="button" class="btn" style="width:100%;" onclick="unlockAdmin()">Unlock Dashboard</button>
     </div>
   </div>
 
-  <!-- Fullscreen Receipt Modal for KBZPay / WavePay -->
-  <div id="adminReceiptModal" class="receipt-modal-bg" onclick="closeAdminReceiptModal()">
-    <div class="receipt-modal-card" onclick="event.stopPropagation()">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <strong id="adminReceiptModalTitle" style="font-size:14px;">Payment Receipt</strong>
-        <button type="button" class="btn btn-del" onclick="closeAdminReceiptModal()">✕ Close</button>
-      </div>
-      <img id="adminReceiptModalImg" class="receipt-modal-img" src="" alt="Receipt Fullscreen" />
+  <div id="adminReceiptModal" class="modal-bg" onclick="if(event.target===this) closeAdminReceiptModal()">
+    <div class="modal-card">
+      <div id="adminReceiptModalTitle" style="font-weight:800; margin-bottom:10px;">Payment Receipt</div>
+      <img id="adminReceiptModalImg" src="" alt="Receipt" style="max-width:100%; max-height:70vh; border-radius:12px; margin-bottom:12px;" />
+      <button type="button" class="btn" style="width:100%;" onclick="closeAdminReceiptModal()">Close</button>
     </div>
   </div>
-
-  <header class="topbar">
-    <div class="brand">SafeZone <span>Admin</span></div>
-    <div class="top-right">
-      <button type="button" class="lang-btn" id="adminLangBtn" onclick="toggleAdminLang()">MM / EN</button>
-      <span class="live-pill" id="liveSyncBadge">● Live Sync</span>
-    </div>
-  </header>
 
   <div class="wrap">
-    <!-- ==================== ORDER & PROFIT SUMMARY ==================== -->
-    <div class="kpi-grid">
-      <div class="kpi-box">
-        <div class="kpi-lbl" data-at="pendingLbl">Pending လုပ်ရမည့်ခုရေ</div>
-        <div class="kpi-val" style="color: var(--gold);" id="kpiPendingCount">0</div>
+    <div class="topbar">
+      <div class="brand">
+        <img src="./SZGSLogo.png" alt="SZ" />
+        <span>SafeZone Admin</span>
       </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl" data-at="confirmedLbl">Confirm လုပ်ပြီးခုရေ</div>
-        <div class="kpi-val" style="color: var(--green);" id="kpiConfirmedCount">0</div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span id="liveSyncBadge" class="sync-pill">● Live Sync</span>
+        <button type="button" id="adminLangBtn" class="lang-btn" onclick="toggleAdminLang()">MM / EN</button>
       </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl" data-at="costLbl">စုစုပေါင်း အရင်း (Sheet)</div>
-        <div class="kpi-val" style="color: var(--teal);" id="kpiTotalCost">0 MMK</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-lbl" data-at="statPending">Pending</div>
+        <div class="stat-val gold" id="statPendingVal">0</div>
       </div>
-      <div class="kpi-box">
-        <div class="kpi-lbl" data-at="profitLbl">စုစုပေါင်း အမြတ် (Sheet)</div>
-        <div class="kpi-val" style="color: var(--green);" id="kpiTotalProfit">0 MMK</div>
+      <div class="stat-card">
+        <div class="stat-lbl" data-at="statDone">Confirmed</div>
+        <div class="stat-val green" id="statDoneVal">0</div>
       </div>
-      <div class="kpi-box" style="grid-column: span 2;">
-        <div class="kpi-lbl" data-at="customersLbl">Customer အသုံးပြုသူ စုစုပေါင်း</div>
-        <div class="kpi-val" style="color: var(--gold);" id="kpiCustomerCount">0</div>
+      <div class="stat-card">
+        <div class="stat-lbl" data-at="statSales">Sales</div>
+        <div class="stat-val gold" id="statSalesVal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl" data-at="statProfit">Net Profit</div>
+        <div class="stat-val green" id="statProfitVal">0</div>
       </div>
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tab-orders" onclick="switchTab('orders')" data-at="tabOrders">Pending</button>
-      <button type="button" class="tab-btn" id="tab-done" onclick="switchTab('done')" data-at="tabDone">Done</button>
-      <button type="button" class="tab-btn" id="tab-noti" onclick="switchTab('noti')" data-at="tabNoti">Noti/News</button>
-      <button type="button" class="tab-btn" id="tab-giveaway" onclick="switchTab('giveaway')" data-at="tabGiveaway">Giveaway</button>
-      <button type="button" class="tab-btn" id="tab-users" onclick="switchTab('users')" data-at="tabUsers">Users</button>
+      <button type="button" id="tab-orders" class="tab-btn active" onclick="switchTab('orders')" data-at="tabOrders">Orders</button>
+      <button type="button" id="tab-done" class="tab-btn" onclick="switchTab('done')" data-at="tabDone">Completed</button>
+      <button type="button" id="tab-noti" class="tab-btn" onclick="switchTab('noti')" data-at="tabNoti">Notices & News</button>
+      <button type="button" id="tab-giveaway" class="tab-btn" onclick="switchTab('giveaway')" data-at="tabGiveaway">Giveaways</button>
+      <button type="button" id="tab-users" class="tab-btn" onclick="switchTab('users')" data-at="tabUsers">Users / Ban</button>
     </div>
 
-    <!-- Order Search & Payment Filter (Shown ONLY in Pending & Done tabs) -->
-    <div class="filter-bar" id="orderFilterBar">
-      <input
-        type="text"
-        id="adminOrderSearchInput"
-        class="inp"
-        placeholder="Order ID, Player ID, IGN, Phone ဖြင့် ရှာရန်..."
-        oninput="renderOrders()"
-      />
-      <select id="adminPayFilterSelect" class="sel" onchange="renderOrders()">
-        <option value="ALL">All Pay</option>
-        <option value="KBZPay">KBZPay</option>
-        <option value="WavePay">WavePay</option>
-      </select>
+    <div id="orderFilterBar" class="card" style="padding:10px;">
+      <div class="row-2" style="margin-bottom:0;">
+        <input type="text" id="orderSearchInput" class="inp" style="margin-bottom:0;" placeholder="Search Order ID, Phone, IGN..." oninput="renderOrders()" />
+        <select id="orderGameFilter" class="sel" style="margin-bottom:0;" onchange="renderOrders()">
+          <option value="ALL">All Games</option>
+          <option value="MLBB">MLBB</option>
+          <option value="PUBG">PUBG</option>
+        </select>
+      </div>
     </div>
 
-    <!-- ==================== TAB 1: PENDING ORDERS ==================== -->
     <div id="panel-orders">
-      <div class="card">
-        <div class="card-title" data-at="pendingListTitle">Pending Orders (Confirm လုပ်သည်နှင့် ချက်ချင်းထွက်သွားမည်)</div>
-        <div id="pendingOrdersBox"><div class="muted-sm">Loading orders...</div></div>
-      </div>
+      <div id="ordersListBox"></div>
     </div>
 
-    <!-- ==================== TAB 2: CONFIRMED / REJECTED ORDER HISTORY ==================== -->
     <div id="panel-done" class="hidden">
-      <div class="card">
-        <div class="card-title" data-at="doneListTitle">Confirmed & Rejected Order History</div>
-        <div id="doneOrdersBox"><div class="muted-sm">No completed history yet.</div></div>
-      </div>
+      <div id="doneOrdersListBox"></div>
     </div>
 
-    <!-- ==================== TAB 3: NOTI, TICKER & IMAGE-FIRST GAME NEWS ==================== -->
     <div id="panel-noti" class="hidden">
       <div class="card">
-        <div class="card-title" data-at="sec1Title">၁။ Ticker နှင့် Service Notice (Noti ပို့ရန်)</div>
-        <label class="lbl" data-at="tickerLbl">Home Top Ticker Text</label>
-        <input type="text" id="annTickerInput" class="inp" placeholder="ဥပမာ - MLBB & PUBG Top-Up အမြန်ဝန်ဆောင်မှု ပေးနေပါသည်။" />
-
-        <label class="lbl" data-at="noticeTitleLbl">Notice Title</label>
-        <input type="text" id="annNoticeTitleInput" class="inp" placeholder="⚡ Service & Network Notice" />
-
-        <label class="lbl" data-at="noticeBodyLbl">Notice Body</label>
-        <textarea id="annNoticeBodyInput" rows="2" class="ta" placeholder="Customer Noti တွင် ပြသမည့် ကြေညာချက်..."></textarea>
-
-        <button type="button" class="btn btn-primary" onclick="saveAnnouncementAndPushNoti()" data-at="savePushBtn">Save & Push Notification</button>
+        <div class="card-title">📢 Ticker & Service Notice</div>
+        <input type="text" id="annTickerInput" class="inp" placeholder="Home Ticker Text" />
+        <input type="text" id="annNoticeTitleInput" class="inp" placeholder="Notice Title" />
+        <textarea id="annNoticeBodyInput" class="txt" rows="2" placeholder="Notice Message"></textarea>
+        <button type="button" class="btn" onclick="saveAnnouncementAndPushNoti()">Push Notice</button>
       </div>
 
       <div class="card">
-        <div class="card-title" data-at="sec2Title">၂။ Inbox Notice Items</div>
-        <label class="lbl" data-at="titleLbl">Title</label>
-        <input type="text" id="inboxTitleInput" class="inp" placeholder="ဥပမာ - Server Maintenance Alert" />
-
-        <label class="lbl" data-at="tagLbl">Tag</label>
-        <input type="text" id="inboxTagInput" class="inp" placeholder="New / Urgent / Promo" value="New" />
-
-        <label class="lbl" data-at="msgLbl">Message</label>
-        <textarea id="inboxBodyInput" rows="2" class="ta" placeholder="အသေးစိတ် အကြောင်းအရာ..."></textarea>
-
-        <button type="button" class="btn btn-primary" onclick="addInboxNotice()" data-at="pubInboxBtn">Publish Inbox Notice</button>
-
-        <div id="inboxItemsList" style="margin-top: 12px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title" data-at="sec3Title">၃။ Game Update News (ပုံကို ဦးစားပေး တင်ရန်)</div>
-        <label class="lbl" data-at="imgFileLbl">Update Image File (ဦးစားပေး)</label>
-        <input type="file" id="newsImgFileInput" accept="image/*" class="inp" onchange="onNewsFileChange(event)" />
-
-        <label class="lbl" data-at="imgUrlLbl">သို့မဟုတ် Image URL</label>
-        <input type="text" id="newsImgUrlInput" class="inp" placeholder="https://... သို့မဟုတ် assets/update.jpg" oninput="onNewsUrlInput()" />
-        <img id="newsAdminPreview" class="thumb-preview hidden" alt="Preview" />
-
-        <div class="row-2" style="margin-top:8px;">
-          <div>
-            <label class="lbl">Badge</label>
-            <input type="text" id="newsBadgeInput" class="inp" placeholder="MLBB / PUBG / UPDATE" />
-          </div>
-          <div>
-            <label class="lbl" data-at="targetGameLbl">Target Game on Tap</label>
-            <select id="newsTargetGameInput" class="sel">
-              <option value="">None (Stay on Home)</option>
-              <option value="MLBB">Mobile Legends (MLBB)</option>
-              <option value="PUBG">PUBG Mobile (PUBG)</option>
-            </select>
-          </div>
+        <div class="card-title">🔔 Add Inbox Notice / Maintenance</div>
+        <div class="row-2">
+          <input type="text" id="inboxTitleInput" class="inp" placeholder="Title" />
+          <input type="text" id="inboxTagInput" class="inp" placeholder="Tag (New / Maintenance)" />
         </div>
+        <textarea id="inboxBodyInput" class="txt" rows="2" placeholder="Message"></textarea>
+        <button type="button" class="btn" onclick="addInboxNotice()">Publish Inbox Notice</button>
+        <div id="inboxItemsList" style="margin-top:12px;"></div>
+      </div>
 
-        <label class="lbl" data-at="headlineLbl">Headline (Optional)</label>
-        <input type="text" id="newsTitleInput" class="inp" placeholder="ပုံချည်းသက်သက် ထည့်လည်း ရပါသည်" />
-
-        <label class="lbl" data-at="descLbl">Description (Optional)</label>
-        <textarea id="newsDescInput" rows="2" class="ta" placeholder="အကျဉ်းချုပ် (လိုအပ်မှ ထည့်ပါ)"></textarea>
-
-        <button type="button" class="btn btn-primary" onclick="addGameNewsItem()" data-at="addSliderBtn">Add to Game Update Slider</button>
-
-        <div id="gameNewsItemsList" style="margin-top: 12px;"></div>
+      <div class="card">
+        <div class="card-title">🎮 Game Update News</div>
+        <div class="row-2">
+          <input type="text" id="newsBadgeInput" class="inp" placeholder="Badge (e.g. UPDATE)" />
+          <select id="newsTargetGameInput" class="sel">
+            <option value="MLBB">MLBB</option>
+            <option value="PUBG">PUBG</option>
+          </select>
+        </div>
+        <input type="text" id="newsTitleInput" class="inp" placeholder="Headline Title" />
+        <textarea id="newsDescInput" class="txt" rows="2" placeholder="Description"></textarea>
+        <input type="text" id="newsImgUrlInput" class="inp" placeholder="Image URL (Optional)" oninput="onNewsUrlInput()" />
+        <input type="file" id="newsImgFileInput" accept="image/*" class="inp" onchange="onNewsFileChange(event)" />
+        <img id="newsAdminPreview" class="thumb-preview hidden" alt="Preview" />
+        <button type="button" class="btn" onclick="addGameNewsItem()">Add Game News</button>
+        <div id="gameNewsItemsList" style="margin-top:12px;"></div>
       </div>
     </div>
 
-    <!-- ==================== TAB 4: GIVEAWAY SCHEDULE & RULES ==================== -->
     <div id="panel-giveaway" class="hidden">
       <div class="card">
-        <div class="card-title" data-at="gwCreateTitle">Create Scheduled Giveaway & Rules</div>
-
-        <label class="lbl" data-at="gwImgFileLbl">Giveaway Image File</label>
-        <input type="file" id="gwImgFileInput" accept="image/*" class="inp" onchange="onGwFileChange(event)" />
-
-        <label class="lbl" data-at="imgUrlLbl">သို့မဟုတ် Giveaway Image URL</label>
-        <input type="text" id="gwImgUrlInput" class="inp" placeholder="https://... သို့မဟုတ် assets/giveaway.jpg" oninput="onGwUrlInput()" />
-        <img id="gwAdminPreview" class="thumb-preview hidden" alt="Giveaway Preview" />
-
-        <div class="row-2" style="margin-top:8px;">
-          <div>
-            <label class="lbl" data-at="gwStartLbl">Noti တက်မည့် / စတင်မည့် အချိန်</label>
-            <input type="datetime-local" id="gwStartDateInput" class="inp" />
-          </div>
-          <div>
-            <label class="lbl" data-at="gwEndLbl">ပြီးဆုံးမည့် အချိန် (End Giveaway)</label>
-            <input type="datetime-local" id="gwEndDateInput" class="inp" />
-          </div>
+        <div class="card-title">🎁 Create Giveaway Season</div>
+        <input type="text" id="gwTitleInput" class="inp" placeholder="Giveaway Title" />
+        <input type="text" id="gwSubtitleInput" class="inp" placeholder="Prize / Subtitle" />
+        <div class="row-2">
+          <input type="date" id="gwStartDateInput" class="inp" />
+          <input type="date" id="gwEndDateInput" class="inp" />
         </div>
-
-        <label class="lbl" data-at="titleLbl">Title</label>
-        <input type="text" id="gwTitleInput" class="inp" placeholder="ဥပမာ - Weekly Pass Giveaway" />
-
-        <label class="lbl" data-at="subtitleLbl">Subtitle</label>
-        <input type="text" id="gwSubtitleInput" class="inp" placeholder="ဆုမဲ အရေအတွက် နှင့် ဖော်ပြချက်" />
-
-        <label class="lbl" data-at="gwRulesLbl">Giveaway Rules (Customer ပုံနှိပ်လျှင် ပေါ်မည့် စည်းမျဉ်းများ)</label>
-        <textarea id="gwRulesInput" rows="3" class="ta" placeholder="၁။ Channel Join ရန်&#10;၂။ Game ID မှန်ကန်စွာ ထည့်ရန်..."></textarea>
-
-        <button type="button" class="btn btn-primary" onclick="addGiveawaySeason()" data-at="pubGwBtn">Save Giveaway</button>
+        <textarea id="gwRulesInput" class="txt" rows="3" placeholder="Rules & Conditions"></textarea>
+        <input type="text" id="gwImgUrlInput" class="inp" placeholder="Banner URL (Optional)" oninput="onGwUrlInput()" />
+        <input type="file" id="gwImgFileInput" accept="image/*" class="inp" onchange="onGwFileChange(event)" />
+        <img id="gwAdminPreview" class="thumb-preview hidden" alt="Preview" />
+        <button type="button" class="btn" onclick="addGiveawaySeason()">Publish Giveaway</button>
       </div>
-
-      <div class="card">
-        <div class="card-title" data-at="pubGwListTitle">Published Giveaways</div>
-        <div id="giveawayListBox"></div>
-      </div>
+      <div id="giveawayListBox"></div>
     </div>
 
-    <!-- ==================== TAB 5: USERS & BAN ==================== -->
     <div id="panel-users" class="hidden">
       <div class="card">
-        <div class="card-title" data-at="banCardTitle">Ban / Unban Phone Number</div>
-        <input type="tel" id="banPhoneInput" class="inp" placeholder="ဥပမာ - 09779877940 သို့မဟုတ် +959779877940" />
-        <button type="button" class="btn btn-del" style="width:100%; padding:11px;" onclick="banPhoneManual()" data-at="banBtn">Ban Phone Number</button>
+        <div class="card-title">🚫 Manual Ban Phone</div>
+        <div class="row-2">
+          <input type="tel" id="banPhoneInput" class="inp" style="margin-bottom:0;" placeholder="09xxxxxxxxx" />
+          <button type="button" class="btn btn-del" onclick="banPhoneManual()">Ban Number</button>
+        </div>
       </div>
-
-      <div class="card">
-        <div class="card-title" data-at="regUsersTitle">Registered Users</div>
-        <div id="usersListBox"><div class="muted-sm">Loading users...</div></div>
-      </div>
+      <div id="usersListBox"></div>
     </div>
   </div>
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwplPhKOfjxehQKJgE9mYW01qALRSlfnFZVrW3umar7_iQyjVRqFiYneIG8OL2HMZCC/exec";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7KisnEu-HMQwldWqd7iPPwBUTUX1B1Kl7VzsA4OpfLTmoJLWA7Uf1vw2gj-uNEW3B4En4wyiQ1nBW/pub?gid=0&single=true&output=csv";
-    const ADMIN_PIN_CODE = "8526";
+    const ADMIN_PIN = "8526";
 
     const STORAGE_KEYS = {
-      banned: "sz_admin_banned_phones_v1",
-      deletedOrders: "sz_admin_deleted_orders_v1",
-      deletedNotis: "sz_admin_deleted_notis_v1",
-      deletedGws: "sz_admin_deleted_gws_v1",
+      orders: "sz_admin_orders_v1",
       localNotis: "sz_admin_local_notis_v1",
+      deletedNotis: "sz_admin_deleted_notis_v1",
       localGws: "sz_admin_local_gws_v1",
+      deletedGws: "sz_admin_deleted_gws_v1",
+      banned: "sz_admin_banned_v1",
       announcement: "sz_admin_announcement_v1"
     };
+
+    const ADMIN_TEXT = {
+      MM: {
+        statPending: "စောင့်ဆိုင်းဆဲ",
+        statDone: "အတည်ပြုပြီး",
+        statSales: "စုစုပေါင်းရောင်းရငွေ",
+        statProfit: "အသားတင်အမြတ်",
+        tabOrders: "အော်ဒါများ",
+        tabDone: "ပြီးစီးမှု",
+        tabNoti: "အသိပေး & သတင်း",
+        tabGiveaway: "လက်ဆောင်",
+        tabUsers: "ဝယ်သူများ / Ban"
+      },
+      EN: {
+        statPending: "Pending",
+        statDone: "Confirmed",
+        statSales: "Total Sales",
+        statProfit: "Net Profit",
+        tabOrders: "Orders",
+        tabDone: "Completed",
+        tabNoti: "Notices & News",
+        tabGiveaway: "Giveaways",
+        tabUsers: "Users / Ban"
+      }
+    };
+
+    let adminLang = localStorage.getItem("sz_admin_lang_v1") || "MM";
+    let ordersMap = loadJsonStorage(STORAGE_KEYS.orders, {});
+    let inboxMap = loadJsonStorage(STORAGE_KEYS.localNotis, {});
+    let deletedNotiSet = new Set(loadJsonStorage(STORAGE_KEYS.deletedNotis, []));
+    let giveawaysMap = loadJsonStorage(STORAGE_KEYS.localGws, {});
+    let deletedGwSet = new Set(loadJsonStorage(STORAGE_KEYS.deletedGws, []));
+    let bannedMap = loadJsonStorage(STORAGE_KEYS.banned, {});
+    let announcementObj = loadJsonStorage(STORAGE_KEYS.announcement, null);
+    let gameNewsMap = {};
+    let costLookupMap = {};
+    let newsImageDraft = "";
+    let gwImageDraft = "";
+    let isSyncing = false;
 
     function loadJsonStorage(key, fallback) {
       try {
@@ -621,140 +351,8 @@
       } catch (e) {}
     }
 
-    function unlockAdminPin() {
-      const val = (document.getElementById("adminPinInput").value || "").trim();
-      if (val === ADMIN_PIN_CODE) {
-        sessionStorage.setItem("sz_admin_unlocked_v1", "1");
-        document.getElementById("adminPinGate").classList.add("hidden");
-        requestAdminNotiPermission();
-      } else {
-        showToast("Wrong PIN");
-      }
-    }
-
-    if (sessionStorage.getItem("sz_admin_unlocked_v1") === "1") {
-      document.addEventListener("DOMContentLoaded", () => {
-        const g = document.getElementById("adminPinGate");
-        if (g) g.classList.add("hidden");
-        requestAdminNotiPermission();
-      });
-    }
-
-    const ADMIN_TEXT = {
-      MM: {
-        pendingLbl: "Pending လုပ်ရမည့်ခုရေ",
-        confirmedLbl: "Confirm လုပ်ပြီးခုရေ",
-        costLbl: "စုစုပေါင်း အရင်း (Sheet)",
-        profitLbl: "စုစုပေါင်း အမြတ် (Sheet)",
-        customersLbl: "Customer အသုံးပြုသူ စုစုပေါင်း",
-        tabOrders: "Pending",
-        tabDone: "Done",
-        tabNoti: "Noti/News",
-        tabGiveaway: "Giveaway",
-        tabUsers: "Users",
-        pendingListTitle: "Pending Orders (Confirm လုပ်သည်နှင့် ချက်ချင်းထွက်သွားမည်)",
-        doneListTitle: "Confirmed & Rejected Order History",
-        sec1Title: "၁။ Ticker နှင့် Service Notice (Noti ပို့ရန်)",
-        tickerLbl: "Home Top Ticker Text",
-        noticeTitleLbl: "Notice Title",
-        noticeBodyLbl: "Notice Body",
-        savePushBtn: "Save & Push Notification",
-        sec2Title: "၂။ Inbox Notice Items",
-        titleLbl: "Title",
-        tagLbl: "Tag",
-        msgLbl: "Message",
-        pubInboxBtn: "Publish Inbox Notice",
-        sec3Title: "၃။ Game Update News (ပုံကို ဦးစားပေး တင်ရန်)",
-        imgFileLbl: "Update Image File (ဦးစားပေး)",
-        imgUrlLbl: "သို့မဟုတ် Image URL",
-        targetGameLbl: "Target Game on Tap",
-        headlineLbl: "Headline (Optional)",
-        descLbl: "Description (Optional)",
-        addSliderBtn: "Add to Game Update Slider",
-        gwCreateTitle: "Create Scheduled Giveaway & Rules",
-        gwImgFileLbl: "Giveaway Image File",
-        gwStartLbl: "Noti တက်မည့် / စတင်မည့် အချိန်",
-        gwEndLbl: "ပြီးဆုံးမည့် အချိန် (End Giveaway)",
-        subtitleLbl: "Subtitle",
-        gwRulesLbl: "Giveaway Rules (Customer ပုံနှိပ်လျှင် ပေါ်မည့် စည်းမျဉ်းများ)",
-        pubGwBtn: "Save Giveaway",
-        pubGwListTitle: "Published Giveaways",
-        banCardTitle: "Ban / Unban Phone Number",
-        banBtn: "Ban Phone Number",
-        regUsersTitle: "Registered Users",
-        sellPrice: "ရောင်းဈေး",
-        costPrice: "အရင်း",
-        profitAmt: "အမြတ်"
-      },
-      EN: {
-        pendingLbl: "Pending Orders",
-        confirmedLbl: "Confirmed Orders",
-        costLbl: "Total Cost (Sheet)",
-        profitLbl: "Total Profit (Sheet)",
-        customersLbl: "Total Customers",
-        tabOrders: "Pending",
-        tabDone: "Done",
-        tabNoti: "Noti/News",
-        tabGiveaway: "Giveaway",
-        tabUsers: "Users",
-        pendingListTitle: "Pending Orders (Moves to Done once Confirmed/Rejected)",
-        doneListTitle: "Confirmed & Rejected Order History",
-        sec1Title: "1. Ticker & Service Notice",
-        tickerLbl: "Home Top Ticker Text",
-        noticeTitleLbl: "Notice Title",
-        noticeBodyLbl: "Notice Body",
-        savePushBtn: "Save & Push Notification",
-        sec2Title: "2. Inbox Notice Items",
-        titleLbl: "Title",
-        tagLbl: "Tag",
-        msgLbl: "Message",
-        pubInboxBtn: "Publish Inbox Notice",
-        sec3Title: "3. Game Update News",
-        imgFileLbl: "Update Image File (Priority)",
-        imgUrlLbl: "Or Image URL",
-        targetGameLbl: "Target Game on Tap",
-        headlineLbl: "Headline (Optional)",
-        descLbl: "Description (Optional)",
-        addSliderBtn: "Add to Game Update Slider",
-        gwCreateTitle: "Create Scheduled Giveaway & Rules",
-        gwImgFileLbl: "Giveaway Image File",
-        gwStartLbl: "Start / Noti Time",
-        gwEndLbl: "End Time",
-        subtitleLbl: "Subtitle",
-        gwRulesLbl: "Giveaway Rules",
-        pubGwBtn: "Save Giveaway",
-        pubGwListTitle: "Published Giveaways",
-        banCardTitle: "Ban / Unban Phone Number",
-        banBtn: "Ban Phone Number",
-        regUsersTitle: "Registered Users",
-        sellPrice: "Sell",
-        costPrice: "Cost",
-        profitAmt: "Profit"
-      }
-    };
-
-    let adminLang = localStorage.getItem("sz_admin_lang_v1") || localStorage.getItem("sz_admin_lang") || "MM";
-    let ordersMap = {};
-    let usersMap = {};
-    let bannedMap = loadJsonStorage(STORAGE_KEYS.banned, {});
-    let deletedOrderSet = new Set(loadJsonStorage(STORAGE_KEYS.deletedOrders, []));
-    let deletedNotiSet = new Set(loadJsonStorage(STORAGE_KEYS.deletedNotis, []));
-    let deletedGwSet = new Set(loadJsonStorage(STORAGE_KEYS.deletedGws, []));
-    let inboxMap = loadJsonStorage(STORAGE_KEYS.localNotis, {});
-    let giveawaysMap = loadJsonStorage(STORAGE_KEYS.localGws, {});
-    let gameNewsMap = {};
-    let announcementObj = loadJsonStorage(STORAGE_KEYS.announcement, null);
-    let sheetPriceLookup = {};
-    let seenPendingOrderIds = new Set();
-    let initialOrdersLoaded = false;
-    let szInAppTimer = null;
-    let isSyncing = false;
-
-    let newsImageDraft = "";
-    let gwImageDraft = "";
-
-    function escapeHtml(val) {
-      return String(val ?? "")
+    function escapeHtml(str) {
+      return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -762,8 +360,25 @@
         .replace(/'/g, "&#39;");
     }
 
-    function escapeAttr(val) {
-      return escapeHtml(val).replace(/`/g, "&#96;");
+    function escapeAttr(str) {
+      return String(str ?? "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function formatMmk(v) {
+      return Number(v || 0).toLocaleString("en-US") + " MMK";
+    }
+
+    function normalizePhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("959") && digits.length >= 10) return "+" + digits;
+      if (digits.startsWith("09") && digits.length >= 9) return "+959" + digits.slice(2);
+      if (digits.startsWith("9") && digits.length >= 9) return "+95" + digits;
+      return "+" + digits;
+    }
+
+    function phoneKey(raw) {
+      return normalizePhone(raw).replace(/\D/g, "");
     }
 
     function showToast(msg) {
@@ -771,411 +386,17 @@
       if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2000);
+      setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function szShowInAppNoti(title, body) {
-      const box = document.getElementById("szInAppNotiBox");
-      const tEl = document.getElementById("szInAppNotiTitle");
-      const bEl = document.getElementById("szInAppNotiBody");
-      if (!box || !tEl || !bEl) return;
-      tEl.textContent = title || "SafeZone";
-      bEl.textContent = body || "";
-      box.classList.remove("hidden");
-      clearTimeout(szInAppTimer);
-      szInAppTimer = setTimeout(() => box.classList.add("hidden"), 4500);
-    }
-
-    async function requestAdminNotiPermission() {
-      try {
-        if (!("Notification" in window)) return;
-        if (Notification.permission === "default") {
-          await Notification.requestPermission();
-        }
-      } catch (e) {}
-    }
-
-    async function szRequestAndShowNoti(title, body, tag = "safezone-admin-noti") {
-      try {
-        if (!("Notification" in window)) return;
-        if (Notification.permission === "default") {
-          await Notification.requestPermission();
-        }
-        if (Notification.permission === "granted") {
-          new Notification(title || "SafeZone Admin", {
-            body: body || "",
-            tag: tag
-          });
-        }
-      } catch (e) {}
-    }
-
-    function notifyNewPendingOrders() {
-      const entries = Object.entries(ordersMap || {})
-        .filter(([k]) => !deletedOrderSet.has(String(k)))
-        .map(([k, v]) => ({ id: v?.id || k, ...v }));
-      const pendingNow = entries.filter(o => String(o.status || "Pending").toLowerCase() === "pending");
-
-      if (!initialOrdersLoaded) {
-        pendingNow.forEach(o => seenPendingOrderIds.add(String(o.id)));
-        initialOrdersLoaded = true;
-        return;
-      }
-
-      pendingNow.forEach(o => {
-        const oid = String(o.id);
-        if (!seenPendingOrderIds.has(oid)) {
-          seenPendingOrderIds.add(oid);
-          const gameLabel = o.game || "MLBB";
-          const pkgLabel = o.pkg || "-";
-          const totalLabel = formatMmk(o.total);
-          const nTitle = `New Order #${oid}`;
-          const nBody = `${gameLabel} · ${pkgLabel} · ${totalLabel}`;
-          szShowInAppNoti(nTitle, nBody);
-          szRequestAndShowNoti(nTitle, nBody, `sz-order-${oid}`);
-        }
-      });
-    }
-
-    function phoneKey(phone) {
-      return (phone || "").replace(/[^\d]/g, "");
-    }
-
-    function normalizePhone(raw) {
-      const digits = (raw || "").replace(/[^\d+]/g, "");
-      if (/^09\d{7,9}$/.test(digits)) return "+959" + digits.slice(2);
-      if (/^959\d{7,9}$/.test(digits)) return "+" + digits;
-      if (/^\+959\d{7,9}$/.test(digits)) return digits;
-      return digits;
-    }
-
-    function isOrderBanned(o) {
-      const keysToCheck = [
-        phoneKey(o?.phone || ""),
-        phoneKey(o?.buyerPhone || ""),
-        phoneKey(o?.ownerPhone || "")
-      ].filter(Boolean);
-      return keysToCheck.some(k => !!bannedMap[k]);
-    }
-
-    function formatMmk(n) {
-      return Number(n || 0).toLocaleString("en-US") + " MMK";
-    }
-
-    function calcDefaultProfit(cost) {
-      if (cost < 5000) return 350;
-      if (cost < 15000) return 650;
-      if (cost < 30000) return 1000;
-      if (cost < 60000) return 1500;
-      if (cost < 120000) return 2000;
-      if (cost < 200000) return 3000;
-      if (cost < 400000) return 4000;
-      return 5000;
-    }
-
-    function parseCSVLine(line) {
-      const res = [];
-      let cur = "";
-      let q = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') q = !q;
-        else if (ch === "," && !q) { res.push(cur.trim()); cur = ""; }
-        else cur += ch;
-      }
-      res.push(cur.trim());
-      return res;
-    }
-
-    async function loadSheetCostLookup() {
-      try {
-        const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
-        const text = await res.text();
-        const lines = text.trim().split(/\r?\n/);
-        if (lines.length < 2) return;
-        const h = parseCSVLine(lines[0]).map(x => x.toLowerCase());
-        const gIdx = h.indexOf("game");
-        const pIdx = h.indexOf("package");
-        const cIdx = h.indexOf("cost");
-        const prIdx = h.indexOf("profit");
-        const map = {};
-        for (let i = 1; i < lines.length; i++) {
-          if (!lines[i].trim()) continue;
-          const cols = parseCSVLine(lines[i]);
-          const game = (cols[gIdx] || "").toUpperCase().includes("PUBG") ? "PUBG" : "MLBB";
-          const pkg = (cols[pIdx] || "").trim().toLowerCase();
-          const cost = parseFloat((cols[cIdx] || "0").replace(/,/g, "")) || 0;
-          const rawPr = prIdx >= 0 && cols[prIdx] !== "" ? parseFloat(cols[prIdx]) : NaN;
-          if (!pkg || cost <= 0) continue;
-          const profit = !isNaN(rawPr) ? rawPr : calcDefaultProfit(cost);
-          map[`${game}::${pkg}`] = { cost, profit };
-        }
-        sheetPriceLookup = map;
-        renderOrders();
-      } catch (e) {}
-    }
-
-    function getOrderCostAndProfit(o) {
-      const qty = Math.max(1, Number(o.qty || 1));
-      const totalSell = Number(o.total || 0);
-      const key = `${(o.game || "MLBB").toUpperCase()}::${(o.pkg || "").trim().toLowerCase()}`;
-      const found = sheetPriceLookup[key];
-      if (found) {
-        const totalCost = found.cost * qty;
-        const profit = totalSell - totalCost;
-        return { totalCost, profit };
-      }
-      return { totalCost: 0, profit: 0 };
-    }
-
-    function getAllCustomerSummary() {
-      const map = new Map();
-
-      Object.entries(usersMap || {}).forEach(([k, u]) => {
-        if (!u || typeof u !== "object") return;
-        const rawPhone = u.phone || k;
-        const pKey = phoneKey(rawPhone) || String(k);
-        if (!pKey) return;
-        map.set(pKey, {
-          key: pKey,
-          name: u.name || u.buyer || "Customer",
-          phone: normalizePhone(rawPhone) || rawPhone || "-",
-          orderCount: 0,
-          confirmedCount: 0,
-          totalSpent: 0
-        });
-      });
-
-      Object.entries(ordersMap || {}).forEach(([k, o]) => {
-        if (!o || typeof o !== "object" || deletedOrderSet.has(String(o.id || k))) return;
-        const rawPhone = o.phone || o.buyerPhone || o.ownerPhone || "";
-        const pKey = phoneKey(rawPhone) || (o.buyer ? `buyer:${String(o.buyer).trim().toLowerCase()}` : "");
-        if (!pKey) return;
-        const prev = map.get(pKey) || {
-          key: pKey,
-          name: o.buyer || "Guest Customer",
-          phone: normalizePhone(rawPhone) || rawPhone || "-",
-          orderCount: 0,
-          confirmedCount: 0,
-          totalSpent: 0
-        };
-        prev.orderCount += 1;
-        if (String(o.status || "").toLowerCase() === "confirmed") {
-          prev.confirmedCount += 1;
-          prev.totalSpent += Number(o.total || 0);
-        }
-        if (o.buyer && prev.name === "Guest Customer") {
-          prev.name = o.buyer;
-        }
-        map.set(pKey, prev);
-      });
-
-      Object.keys(bannedMap || {}).forEach(pKey => {
-        if (!map.has(pKey)) {
-          const bObj = bannedMap[pKey];
-          map.set(pKey, {
-            key: pKey,
-            name: "Banned Phone",
-            phone: (typeof bObj === "object" && bObj?.phone) ? bObj.phone : normalizePhone(pKey) || pKey,
-            orderCount: 0,
-            confirmedCount: 0,
-            totalSpent: 0
-          });
-        }
-      });
-
-      return Array.from(map.values()).sort((a, b) => b.orderCount - a.orderCount);
-    }
-
-    function matchesOrderFilter(o, queryRaw, payFilterRaw) {
-      const payFilter = String(payFilterRaw || "ALL").toUpperCase();
-      const payVal = String(o.pay || "KBZPay").toUpperCase();
-      if (payFilter !== "ALL" && !payVal.includes(payFilter)) {
-        return false;
-      }
-      const q = String(queryRaw || "").trim().toLowerCase();
-      if (!q) return true;
-      const hay = [
-        o.id,
-        o.game,
-        o.server,
-        o.acct,
-        o.ign,
-        o.buyer,
-        o.phone,
-        o.buyerPhone,
-        o.ownerPhone,
-        o.pkg,
-        o.pay,
-        o.status
-      ]
-        .map(x => String(x || "").toLowerCase())
-        .join(" ");
-      return hay.includes(q);
-    }
-
-    function extractReceiptSrc(o) {
-      if (!o || typeof o !== "object") return "";
-      const candidates = [
-        o.receiptUrl,
-        o.receipt,
-        o.screenshot,
-        o.screenshotUrl,
-        o.receiptImage,
-        o.paymentReceipt,
-        o.proof,
-        o.image,
-        o.img,
-        o.ss
-      ];
-      for (const val of candidates) {
-        if (typeof val === "string" && val.trim()) {
-          return val.trim();
-        }
-      }
-      return "";
-    }
-
-    function renderReceiptBlock(o) {
-      const src = extractReceiptSrc(o);
-      if (!src) {
-        return `<div class="receipt-box"><span class="muted-sm">Receipt: No screenshot attached</span></div>`;
-      }
-      const safeSrc = escapeAttr(src);
-      const title = escapeAttr(`Order #${o.id || ""} · ${o.pay || ""}`);
-      return `
-        <div class="receipt-box">
-          <div class="muted-sm">Payment Receipt (${escapeHtml(o.pay || "Receipt")})</div>
-          <img src="${safeSrc}" alt="Receipt" class="receipt-thumb" onclick="openAdminReceiptModal('${safeSrc}', '${title}')" />
-        </div>
-      `;
-    }
-
-    function renderOrders() {
-      const pendingBox = document.getElementById("pendingOrdersBox");
-      const doneBox = document.getElementById("doneOrdersBox");
-      if (!pendingBox || !doneBox) return;
-
-      const dict = ADMIN_TEXT[adminLang] || ADMIN_TEXT.MM;
-      const searchQ = document.getElementById("adminOrderSearchInput")?.value || "";
-      const payFilter = document.getElementById("adminPayFilterSelect")?.value || "ALL";
-
-      const entries = Object.entries(ordersMap || {})
-        .filter(([k, v]) => !deletedOrderSet.has(String(v?.id || k)))
-        .map(([k, v]) => ({ id: v?.id || k, ...v }))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      const allPending = entries.filter(o => String(o.status || "Pending").toLowerCase() === "pending");
-      const allDone = entries.filter(o => String(o.status || "Pending").toLowerCase() !== "pending");
-      const confirmedList = entries.filter(o => String(o.status || "").toLowerCase() === "confirmed");
-
-      const pendingList = allPending.filter(o => matchesOrderFilter(o, searchQ, payFilter));
-      const doneList = allDone.filter(o => matchesOrderFilter(o, searchQ, payFilter));
-
-      let totalCost = 0;
-      let totalProfit = 0;
-      confirmedList.forEach(o => {
-        const cp = getOrderCostAndProfit(o);
-        totalCost += cp.totalCost;
-        totalProfit += cp.profit;
-      });
-
-      const customers = getAllCustomerSummary();
-
-      document.getElementById("kpiPendingCount").textContent = allPending.length;
-      document.getElementById("kpiConfirmedCount").textContent = confirmedList.length;
-      document.getElementById("kpiTotalCost").textContent = formatMmk(totalCost);
-      document.getElementById("kpiTotalProfit").textContent = formatMmk(totalProfit);
-      const custKpi = document.getElementById("kpiCustomerCount");
-      if (custKpi) custKpi.textContent = `${customers.length}`;
-
-      if (!pendingList.length) {
-        pendingBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "Pending Order မရှိပါ။" : "No pending orders."}</div>`;
+    function unlockAdmin() {
+      const val = document.getElementById("adminPinInput").value.trim();
+      if (val === ADMIN_PIN) {
+        sessionStorage.setItem("sz_admin_unlocked", "1");
+        document.getElementById("adminLockScreen").classList.add("hidden");
       } else {
-        pendingBox.innerHTML = pendingList.map(o => {
-          const cp = getOrderCostAndProfit(o);
-          const payStr = String(o.pay || "KBZPay");
-          const isWave = payStr.toLowerCase().includes("wave");
-          const safeId = escapeAttr(o.id);
-          const bannedTag = isOrderBanned(o) ? `<span class="badge b-rejected" style="margin-left:4px;">BANNED USER</span>` : "";
-          return `
-            <div class="item-row">
-              <div class="item-top">
-                <div>
-                  <strong>#${escapeHtml(o.id)}</strong> · <strong>${escapeHtml(o.game || "MLBB")}</strong> (${escapeHtml(o.server || "-")})
-                  <span class="pay-badge ${isWave ? "wave" : ""}">${escapeHtml(payStr)}</span>
-                  ${bannedTag}
-                </div>
-                <span class="badge b-pending">${escapeHtml(o.status || "Pending")}</span>
-              </div>
-              <div style="font-size:13px;">x${escapeHtml(o.qty || 1)} <strong>${escapeHtml(o.pkg || "-")}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
-              <div class="muted-sm" style="margin-top:4px;">Buyer: ${escapeHtml(o.buyer || "Guest")} · ID: ${escapeHtml(o.acct || "-")} · IGN: ${escapeHtml(o.ign || "-")}</div>
-              <div class="muted-sm" style="margin-top:2px;">${escapeHtml(o.time || "")}</div>
-              <div class="finance-line">
-                <span>${dict.sellPrice}: <span class="gold">${formatMmk(o.total)}</span></span>
-                <span>${dict.costPrice}: <span class="teal">${formatMmk(cp.totalCost)}</span></span>
-                <span>${dict.profitAmt}: <span class="green">${formatMmk(cp.profit)}</span></span>
-              </div>
-              ${renderReceiptBlock(o)}
-              <input type="text" id="rejectReason_${safeId}" class="mini-note-inp" placeholder="Reject reason (optional)" value="${escapeAttr(o.rejectReason || "")}" />
-              <div class="actions-row">
-                <button type="button" class="btn btn-ok" onclick="setOrderStatus('${safeId}', 'Confirmed')">✓ Confirm</button>
-                <button type="button" class="btn btn-del" onclick="setOrderStatus('${safeId}', 'Rejected')">✕ Reject</button>
-              </div>
-            </div>
-          `;
-        }).join("");
+        showToast("Wrong PIN!");
       }
-
-      if (!doneList.length) {
-        doneBox.innerHTML = `<div class="muted-sm">${adminLang === "MM" ? "ပြီးစီးပြီးသော Order မှတ်တမ်း မရှိသေးပါ။" : "No completed order history yet."}</div>`;
-      } else {
-        doneBox.innerHTML = doneList.map(o => {
-          const st = String(o.status || "Confirmed");
-          const low = st.toLowerCase();
-          const bClass = low === "confirmed" ? "b-confirmed" : "b-rejected";
-          const cp = getOrderCostAndProfit(o);
-          const payStr = String(o.pay || "KBZPay");
-          const isWave = payStr.toLowerCase().includes("wave");
-          const safeId = escapeAttr(o.id);
-          return `
-            <div class="item-row">
-              <div class="item-top">
-                <div>
-                  <strong>#${escapeHtml(o.id)}</strong> · <strong>${escapeHtml(o.game || "MLBB")}</strong> (${escapeHtml(o.server || "-")})
-                  <span class="pay-badge ${isWave ? "wave" : ""}">${escapeHtml(payStr)}</span>
-                </div>
-                <span class="badge ${bClass}">${escapeHtml(st)}</span>
-              </div>
-              <div style="font-size:13px;">x${escapeHtml(o.qty || 1)} <strong>${escapeHtml(o.pkg || "-")}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
-              <div class="muted-sm" style="margin-top:4px;">Buyer: ${escapeHtml(o.buyer || "Guest")} · ID: ${escapeHtml(o.acct || "-")} · IGN: ${escapeHtml(o.ign || "-")}</div>
-              <div class="muted-sm" style="margin-top:2px;">${escapeHtml(o.time || "")}</div>
-              ${o.rejectReason ? `<div style="font-size:12px; color:var(--red); margin-top:4px;">Reason: ${escapeHtml(o.rejectReason)}</div>` : ""}
-              <div class="finance-line">
-                <span>${dict.sellPrice}: <span class="gold">${formatMmk(o.total)}</span></span>
-                <span>${dict.costPrice}: <span class="teal">${formatMmk(cp.totalCost)}</span></span>
-                <span>${dict.profitAmt}: <span class="green">${formatMmk(cp.profit)}</span></span>
-              </div>
-              ${renderReceiptBlock(o)}
-              <div class="actions-row">
-                <button type="button" class="btn btn-warn" onclick="setOrderStatus('${safeId}', 'Pending')">↺ Move to Pending</button>
-                <button type="button" class="btn btn-del" onclick="deleteHistoryOrder('${safeId}')">🗑 Delete</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-    }
-
-    async function deleteHistoryOrder(orderId) {
-      const idStr = String(orderId);
-      deletedOrderSet.add(idStr);
-      saveJsonStorage(STORAGE_KEYS.deletedOrders, Array.from(deletedOrderSet));
-      delete ordersMap[idStr];
-      renderOrders();
-      renderUsersList();
-      showToast(`Order #${idStr} deleted`);
-      await pushToAppsScript({ action: "deleteOrder", orderId: idStr });
     }
 
     async function pushToAppsScript(payload) {
@@ -1194,34 +415,63 @@
         } catch (e) {
           return true;
         }
-      } catch (err) {
+      } catch (e) {
         return false;
       }
     }
 
-    async function setOrderStatus(orderId, newStatus) {
-      const reasonEl = document.getElementById("rejectReason_" + orderId);
-      const rejectReason = newStatus === "Rejected" ? (reasonEl ? reasonEl.value.trim() : "") : "";
-
-      if (ordersMap[orderId]) {
-        ordersMap[orderId].status = newStatus;
-        ordersMap[orderId].rejectReason = rejectReason;
-        renderOrders();
+    function parseCSVLine(line) {
+      const res = [];
+      let cur = "";
+      let q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else q = !q;
+        } else if (ch === "," && !q) {
+          res.push(cur.trim());
+          cur = "";
+        } else cur += ch;
       }
+      res.push(cur.trim());
+      return res;
+    }
 
-      const ok = await pushToAppsScript({
-        action: "updateOrderStatus",
-        orderId,
-        status: newStatus,
-        rejectReason
-      });
+    async function loadSheetCostLookup() {
+      try {
+        const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const csv = await res.text();
+        const lines = csv.trim().split(/\r?\n/);
+        if (lines.length < 2) return;
+        const h = parseCSVLine(lines[0]).map(x => x.toLowerCase());
+        const gIdx = h.findIndex(x => x.includes("game"));
+        const pIdx = h.findIndex(x => x.includes("package") || x.includes("item"));
+        const cIdx = h.findIndex(x => x.includes("cost"));
+        if (pIdx < 0 || cIdx < 0) return;
 
-      if (ok) {
-        showToast(`Order #${orderId} → ${newStatus}`);
-        await syncAdminFromSheet();
-      } else {
-        showToast("Sheet update failed");
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          const g = gIdx >= 0 && cols[gIdx].toUpperCase().includes("PUBG") ? "PUBG" : "MLBB";
+          const pkg = (cols[pIdx] || "").trim().toLowerCase();
+          const cost = parseFloat((cols[cIdx] || "0").replace(/,/g, "")) || 0;
+          if (pkg && cost > 0) {
+            costLookupMap[`${g}::${pkg}`] = cost;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function estimateOrderProfit(o) {
+      const total = Number(o.total || 0);
+      const qty = Math.max(1, Number(o.qty || 1));
+      const key = `${String(o.game || "MLBB").toUpperCase()}::${String(o.pkg || "").trim().toLowerCase()}`;
+      const unitCost = costLookupMap[key];
+      if (unitCost) {
+        return Math.max(0, total - (unitCost * qty));
       }
+      return Math.round(total * 0.08);
     }
 
     async function syncAdminFromSheet() {
@@ -1234,62 +484,40 @@
           cache: "no-store",
           redirect: "follow"
         });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw new Error("Sync failed");
         const data = await res.json();
-        if (!data || data.ok === false) throw new Error("Bad response");
 
         if (data.orders && typeof data.orders === "object") {
-          const filteredOrders = {};
-          Object.entries(data.orders).forEach(([k, v]) => {
-            const oid = String(v?.id || k);
-            if (!deletedOrderSet.has(oid)) {
-              filteredOrders[oid] = v;
-            }
+          Object.entries(data.orders).forEach(([id, ro]) => {
+            if (!ro || typeof ro !== "object") return;
+            const local = ordersMap[id] || {};
+            ordersMap[id] = { ...local, ...ro, id };
           });
-          ordersMap = filteredOrders;
-          notifyNewPendingOrders();
+          saveJsonStorage(STORAGE_KEYS.orders, ordersMap);
         }
 
         if (Array.isArray(data.notifications)) {
-          const nextInbox = {};
-          Object.entries(inboxMap || {}).forEach(([k, v]) => {
-            if (!deletedNotiSet.has(String(k))) nextInbox[k] = v;
-          });
           data.notifications.forEach((n, idx) => {
-            const k = String(n.id || ("noti_" + idx));
-            if (!deletedNotiSet.has(k)) {
-              nextInbox[k] = {
+            const id = String(n.id || `SRV_NOTI_${idx}`);
+            if (!deletedNotiSet.has(id)) {
+              inboxMap[id] = {
                 title: n.title || "Notice",
-                tag: n.type || "New",
-                body: n.message || "",
-                createdAt: n.createdAt || (Date.now() - idx * 1000)
+                tag: n.type || "Notice",
+                body: n.message || n.body || "",
+                createdAt: n.createdAt || Date.now()
               };
             }
           });
-          inboxMap = nextInbox;
           saveJsonStorage(STORAGE_KEYS.localNotis, inboxMap);
         }
 
         if (Array.isArray(data.giveaways)) {
-          const nextGws = {};
-          Object.entries(giveawaysMap || {}).forEach(([k, v]) => {
-            if (!deletedGwSet.has(String(k))) nextGws[k] = v;
-          });
           data.giveaways.forEach((g, idx) => {
-            const k = String(g.id || ("gw_" + idx));
-            if (!deletedGwSet.has(k)) {
-              nextGws[k] = {
-                ...(nextGws[k] || {}),
-                title: g.title || "Giveaway",
-                subtitle: g.desc || nextGws[k]?.subtitle || "",
-                schedule: g.schedule || nextGws[k]?.schedule || "",
-                rules: g.rules || nextGws[k]?.rules || "",
-                status: g.status || "ACTIVE",
-                createdAt: g.createdAt || nextGws[k]?.createdAt || (Date.now() - idx * 1000)
-              };
+            const id = String(g.id || `SRV_GW_${idx}`);
+            if (!deletedGwSet.has(id)) {
+              giveawaysMap[id] = { ...giveawaysMap[id], ...g, id };
             }
           });
-          giveawaysMap = nextGws;
           saveJsonStorage(STORAGE_KEYS.localGws, giveawaysMap);
         }
 
@@ -1303,6 +531,145 @@
       } finally {
         isSyncing = false;
       }
+    }
+
+    async function setOrderStatus(id, status) {
+      const ord = ordersMap[id];
+      if (!ord) return;
+      let rejectReason = "";
+      if (status === "Rejected") {
+        const inp = prompt(adminLang === "MM" ? "ပယ်ဖျက်ရသည့် အကြောင်းရင်း ရေးပါ:" : "Enter rejection reason:");
+        if (inp === null) return;
+        rejectReason = inp.trim() || "Payment verification failed";
+      }
+      ord.status = status;
+      ord.rejectReason = rejectReason;
+      ord.updatedAt = Date.now();
+      saveJsonStorage(STORAGE_KEYS.orders, ordersMap);
+      renderOrders();
+      showToast(`Order #${id} → ${status}`);
+
+      await pushToAppsScript({
+        action: "updateOrderStatus",
+        id,
+        status,
+        rejectReason
+      });
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
+      const gFilter = document.getElementById("orderGameFilter")?.value || "ALL";
+      const all = Object.values(ordersMap || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      let pendingCount = 0;
+      let doneCount = 0;
+      let totalSales = 0;
+      let totalProfit = 0;
+
+      all.forEach(o => {
+        const st = String(o.status || "Pending").toLowerCase();
+        if (st === "pending") pendingCount++;
+        if (st === "confirmed") {
+          doneCount++;
+          totalSales += Number(o.total || 0);
+          totalProfit += estimateOrderProfit(o);
+        }
+      });
+
+      document.getElementById("statPendingVal").textContent = pendingCount;
+      document.getElementById("statDoneVal").textContent = doneCount;
+      document.getElementById("statSalesVal").textContent = Number(totalSales).toLocaleString("en-US");
+      document.getElementById("statProfitVal").textContent = Number(totalProfit).toLocaleString("en-US");
+
+      const filterFn = (o) => {
+        if (gFilter !== "ALL" && String(o.game || "").toUpperCase() !== gFilter) return false;
+        if (!q) return true;
+        const hay = `${o.id} ${o.buyer} ${o.ownerPhone} ${o.acct} ${o.ign} ${o.pkg}`.toLowerCase();
+        return hay.includes(q);
+      };
+
+      const activeOrders = all.filter(o => String(o.status || "Pending").toLowerCase() === "pending" && filterFn(o));
+      const completedOrders = all.filter(o => String(o.status || "Pending").toLowerCase() !== "pending" && filterFn(o));
+
+      const renderCard = (o) => {
+        const st = String(o.status || "Pending");
+        const stLow = st.toLowerCase();
+        const badgeCls = stLow === "confirmed" ? "b-confirmed" : (stLow === "rejected" ? "b-rejected" : "b-pending");
+        const pKey = phoneKey(o.ownerPhone || o.buyer);
+        const isBanned = pKey && bannedMap[pKey];
+        const receiptSrc = o.receipt || o.screenshot || "";
+
+        return `
+          <div class="item-row">
+            <div class="item-top">
+              <strong>#${escapeHtml(o.id)} · ${escapeHtml(o.game)} (${escapeHtml(o.server || "-")})</strong>
+              <span class="badge ${badgeCls}">${escapeHtml(st)}</span>
+            </div>
+            <div class="muted-sm">Buyer: <strong>${escapeHtml(o.buyer || "Guest")}</strong> ${isBanned ? '<span class="badge b-rejected">BANNED</span>' : ''}</div>
+            <div class="muted-sm">Package: <strong>x${o.qty || 1} ${escapeHtml(o.pkg)}</strong> · <span class="gold">${formatMmk(o.total)}</span></div>
+            <div class="muted-sm">ID: <strong>${escapeHtml(o.acct)}</strong> · IGN: <strong>${escapeHtml(o.ign)}</strong> · ${escapeHtml(o.pay)}</div>
+            <div class="muted-sm">${escapeHtml(o.time || "")}</div>
+            ${o.rejectReason ? `<div class="muted-sm" style="color:#fb7185;">Reason: ${escapeHtml(o.rejectReason)}</div>` : ""}
+            <div class="actions-row">
+              ${receiptSrc ? `<button type="button" class="btn btn-sub" onclick="openAdminReceiptModal('${escapeAttr(receiptSrc)}', 'Order #${escapeAttr(o.id)} Receipt')">🖼️ Receipt</button>` : ""}
+              ${stLow !== "confirmed" ? `<button type="button" class="btn btn-ok" onclick="setOrderStatus('${escapeAttr(o.id)}', 'Confirmed')">✓ Confirm</button>` : ""}
+              ${stLow !== "rejected" ? `<button type="button" class="btn btn-del" onclick="setOrderStatus('${escapeAttr(o.id)}', 'Rejected')">✕ Reject</button>` : ""}
+            </div>
+          </div>
+        `;
+      };
+
+      const ordersBox = document.getElementById("ordersListBox");
+      if (ordersBox) {
+        ordersBox.innerHTML = activeOrders.length
+          ? activeOrders.map(renderCard).join("")
+          : `<div class="card muted-sm" style="text-align:center;">No pending orders.</div>`;
+      }
+
+      const doneBox = document.getElementById("doneOrdersListBox");
+      if (doneBox) {
+        doneBox.innerHTML = completedOrders.length
+          ? completedOrders.map(renderCard).join("")
+          : `<div class="card muted-sm" style="text-align:center;">No completed orders yet.</div>`;
+      }
+    }
+
+    function getAllCustomerSummary() {
+      const map = {};
+      Object.values(ordersMap || {}).forEach(o => {
+        const rawPhone = o.ownerPhone || "";
+        const k = phoneKey(rawPhone);
+        if (!k) return;
+        if (!map[k]) {
+          map[k] = {
+            key: k,
+            phone: normalizePhone(rawPhone) || rawPhone,
+            name: String(o.buyer || "Customer").split("(")[0].trim() || "Customer",
+            orderCount: 0,
+            confirmedCount: 0,
+            totalSpent: 0
+          };
+        }
+        map[k].orderCount++;
+        if (String(o.status || "").toLowerCase() === "confirmed") {
+          map[k].confirmedCount++;
+          map[k].totalSpent += Number(o.total || 0);
+        }
+      });
+      Object.entries(bannedMap || {}).forEach(([k, info]) => {
+        if (!map[k]) {
+          map[k] = {
+            key: k,
+            phone: info.phone || k,
+            name: "Banned User",
+            orderCount: 0,
+            confirmedCount: 0,
+            totalSpent: 0
+          };
+        }
+      });
+      return Object.values(map);
     }
 
     function readFileAsDataUrl(file, cb) {
@@ -1750,13 +1117,17 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
+      if (sessionStorage.getItem("sz_admin_unlocked") === "1") {
+        document.getElementById("adminLockScreen")?.classList.add("hidden");
+      }
       applyAdminLang();
+      renderOrders();
       renderInboxList();
       renderGiveaways();
       renderUsersList();
       await loadSheetCostLookup();
       await syncAdminFromSheet();
-      setInterval(syncAdminFromSheet, 8000);
+      setInterval(syncAdminFromSheet, 5000);
     });
   </script>
 </body>
